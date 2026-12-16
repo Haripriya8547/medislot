@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediSlot | Patient Dashboard</title>
+
+    <style>
+        :root {
+            --primary: #087e8b;
+            --primary-dark: #06636e;
+            --primary-light: #e6f4f5;
+            --ink: #174b55;
+            --text: #334155;
+            --muted: #64748b;
+            --bg: #f1f6f8;
+            --surface: #ffffff;
+            --border: #e2e8f0;
+            --success-bg: #dcfce7;
+            --success-text: #166534;
+            --warn-bg: #fef3c7;
+            --warn-text: #92400e;
+            --info-bg: #dbeafe;
+            --info-text: #1e40af;
+            --danger-bg: #fee2e2;
+            --danger-text: #991b1b;
+            --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            background: linear-gradient(180deg, #0b5d68 0%, #087e8b 100%);
+            color: #ffffff;
+            padding: 28px 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 36px;
+            padding: 0 8px;
+        }
+
+        .brand-logo {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.18);
+            display: grid;
+            place-items: center;
+        }
+
+        .brand h2 {
+            font-size: 22px;
+            letter-spacing: 0.3px;
+        }
+
+        .brand span {
+            display: block;
+            font-size: 11px;
+            opacity: 0.8;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .nav-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .nav-links a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: rgba(255, 255, 255, 0.88);
+            text-decoration: none;
+            padding: 12px 14px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background 0.2s, color 0.2s, transform 0.15s;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            background: rgba(255, 255, 255, 0.18);
+            color: #ffffff;
+            transform: translateX(3px);
+        }
+
+        .sidebar-footer {
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 12px;
+            padding: 14px;
+            font-size: 13px;
+        }
+
+        .sidebar-footer strong {
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .sidebar-footer p {
+            opacity: 0.85;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+
+        /* Main Area */
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .topbar {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 9px 14px;
+            width: 320px;
+            max-width: 100%;
+        }
+
+        .search-box input {
+            border: none;
+            background: transparent;
+            outline: none;
+            width: 100%;
+            font-size: 14px;
+            color: var(--text);
+        }
+
+        .user-pill {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: #ffffff;
+            font-weight: 700;
+            display: grid;
+            place-items: center;
+            font-size: 16px;
+        }
+
+        .user-meta strong {
+            display: block;
+            font-size: 14px;
+            color: var(--ink);
+        }
+
+        .user-meta span {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .container {
+            padding: 28px 32px 40px;
+            max-width: 1280px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        /* Hero Banner */
+        .hero {
+            background: linear-gradient(135deg, #087e8b 0%, #174b55 100%);
+            color: #ffffff;
+            border-radius: 18px;
+            padding: 28px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 26px;
+            box-shadow: 0 12px 28px rgba(8, 126, 139, 0.22);
+        }
+
+        .hero h1 {
+            font-size: 26px;
+            margin-bottom: 8px;
+        }
+
+        .hero p {
+            color: rgba(255, 255, 255, 0.86);
+            font-size: 14px;
+            max-width: 520px;
+            line-height: 1.5;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 11px 18px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            border: none;
+            transition: transform 0.15s, box-shadow 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-white {
+            background: #ffffff;
+            color: var(--ink);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-ghost {
+            background: rgba(255, 255, 255, 0.16);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+        }
+
+        /* Stats Strip */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: var(--primary-light);
+            color: var(--primary);
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+        }
+
+        .stat-card span {
+            font-size: 13px;
+            color: var(--muted);
+            display: block;
+        }
+
+        .stat-card strong {
+            font-size: 24px;
+            color: var(--ink);
+        }
+
+        /* Section Title */
+        .section-title {
+            font-size: 18px;
+            color: var(--ink);
+            margin-bottom: 14px;
+            font-weight: 700;
+        }
+
+        /* Quick Action Cards */
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 22px;
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            border-color: var(--primary);
+            box-shadow: 0 12px 26px rgba(8, 126, 139, 0.14);
+        }
+
+        .card-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: var(--primary-light);
+            color: var(--primary);
+            display: grid;
+            place-items: center;
+            margin-bottom: 16px;
+        }
+
+        .card h3 {
+            color: var(--ink);
+            font-size: 17px;
+            margin-bottom: 8px;
+        }
+
+        .card p {
+            color: var(--muted);
+            font-size: 13.5px;
+            line-height: 1.5;
+            margin-bottom: 14px;
+        }
+
+        .card-link {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        /* Bottom Grid: Recent Appointments & Profile */
+        .bottom-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 22px;
+            box-shadow: var(--shadow);
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .panel-header h3 {
+            color: var(--ink);
+            font-size: 17px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 11px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+            background: #e2e8f0;
+            color: #475569;
+        }
+
+        .badge-confirmed {
+            background: var(--success-bg);
+            color: var(--success-text);
+        }
+
+        .badge-pending {
+            background: var(--warn-bg);
+            color: var(--warn-text);
+        }
+
+        .badge-completed {
+            background: var(--info-bg);
+            color: var(--info-text);
+        }
+
+        .badge-cancelled {
+            background: var(--danger-bg);
+            color: var(--danger-text);
+        }
+
+        .appointment-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding: 14px 0;
+            border-bottom: 1px solid var(--border);
+            gap: 14px;
+        }
+
+        .appointment-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .appointment-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .appointment-info strong {
+            color: var(--ink);
+            font-size: 15px;
+            margin-bottom: 2px;
+        }
+
+        .appointment-info span {
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 28px 16px;
+            background: var(--bg);
+            border: 1px dashed #cbd5e1;
+            border-radius: 12px;
+            color: var(--muted);
+        }
+
+        .empty-message p {
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .empty-message p:first-child {
+            font-weight: 600;
+            color: var(--ink);
+            margin-bottom: 4px;
+        }
+
+        .profile-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 13.5px;
+        }
+
+        .profile-row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .profile-row span {
+            color: var(--muted);
+        }
+
+        .profile-row strong {
+            color: var(--ink);
+            text-align: right;
+            word-break: break-word;
+        }
+
+        @media (max-width: 960px) {
+            body {
+                flex-direction: column;
+            }
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: static;
+                padding: 18px 20px;
+            }
+            .nav-links {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+            .sidebar-footer {
+                display: none;
+            }
+            .bottom-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .topbar {
+                flex-direction: column;
+                align-items: stretch;
+                padding: 14px 18px;
+            }
+            .search-box {
+                width: 100%;
+            }
+            .container {
+                padding: 20px 18px;
+            }
+            .hero {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 22px;
+            }
+            .appointment-item {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div>
+            <div class="brand">
+                <div class="brand-logo">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 5v14M5 12h14"/>
+                    </svg>
+                </div>
+                <div>
+                    <h2>MediSlot</h2>
+                    <span>Patient Portal</span>
+                </div>
+            </div>
+
+            <ul class="nav-links">
+                <li><a href="{% url 'patient-dashboard' %}" class="active">Dashboard</a></li>
+                <li><a href="#actions">Book Appointment</a></li>
+                <li><a href="#appointments">My Appointments</a></li>
+                <li><a href="{% url 'doctor-search' %}">Search Doctors</a></li>
+                <li><a href="#actions">My Prescriptions</a></li>
+                <li><a href="#profile">My Profile</a></li>
+            </ul>
+        </div>
+
+        <div class="sidebar-footer">
+            <strong>Need Urgent Help?</strong>
+            <p>Contact clinic reception or book a priority slot anytime.</p>
+        </div>
+    </aside>
+
+    <div class="main">
+        <header class="topbar">
+            <div class="search-box">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                </svg>
+                <input type="text" id="quickSearch" placeholder="Filter dashboard actions...">
+            </div>
+
+            <div class="user-pill">
+                <div class="avatar">{{ request.user.username|slice:":1"|upper }}</div>
+                <div class="user-meta">
+                    <strong>{{ request.user.username }}</strong>
+                    <span>{{ request.user.get_role_display }}</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="container">
+            <section class="hero">
+                <div>
+                    <h1>Welcome back, {{ request.user.username }}!</h1>
+                    <p>Manage your appointments, explore specialists, and keep track of your prescriptions from one place.</p>
+                </div>
+                <div class="hero-actions">
+                    <a href="{% url 'doctor-search' %}" class="btn btn-white">+ Find a Doctor</a>
+                    <a href="#appointments" class="btn btn-ghost">View Schedule</a>
+                </div>
+            </section>
+
+            <section class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <span>Upcoming Visits</span>
+                        <strong>{{ upcoming_count|default:"0" }}</strong>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <span>Completed Visits</span>
+                        <strong>{{ completed_count|default:"0" }}</strong>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 12h6M9 16h6M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <span>Prescriptions</span>
+                        <strong>{{ prescriptions_count|default:"0" }}</strong>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <span>Available Doctors</span>
+                        <strong>{{ doctors_count|default:"0" }}</strong>
+                    </div>
+                </div>
+            </section>
+
+            <h2 class="section-title" id="actions">Quick Actions</h2>
+            <section class="cards" id="actionCards">
+                <a href="#" class="card">
+                    <div>
+                        <div class="card-icon">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="4" width="18" height="18" rx="2"/><path d="M12 11v6M9 14h6"/>
+                            </svg>
+                        </div>
+                        <h3>Book Appointment</h3>
+                        <p>Find doctors and schedule a consultation slot that fits your day.</p>
+                    </div>
+                    <span class="card-link">Schedule now →</span>
+                </a>
+
+                <a href="#appointments" class="card">
+                    <div>
+                        <div class="card-icon">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
+                            </svg>
+                        </div>
+                        <h3>My Appointments</h3>
+                        <p>Track pending, confirmed, and completed appointments at a glance.</p>
+                    </div>
+                    <span class="card-link">View appointments →</span>
+                </a>
+
+                <a href="{% url 'doctor-search' %}" class="card">
+                    <div>
+                        <div class="card-icon">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                            </svg>
+                        </div>
+                        <h3>Search Doctors</h3>
+                        <p>Browse specialists by department, hospital, and consultation fee.</p>
+                    </div>
+                    <span class="card-link">Explore doctors →</span>
+                </a>
+
+                <a href="#" class="card">
+                    <div>
+                        <div class="card-icon">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>
+                            </svg>
+                        </div>
+                        <h3>My Prescriptions</h3>
+                        <p>Access digital prescriptions and doctor notes from past visits.</p>
+                    </div>
+                    <span class="card-link">Open records →</span>
+                </a>
+            </section>
+
+            <section class="bottom-grid">
+
+                <!-- Recent Appointments -->
+                <div class="panel" id="appointments">
+
+                    <div class="panel-header">
+                        <h3>Recent Appointments</h3>
+                        <span class="badge badge-confirmed">Live Portal</span>
+                    </div>
+
+                    {% if appointments %}
+
+                        {% for appt in appointments %}
+
+                            <div class="appointment-item">
+
+                                <div class="appointment-info">
+                                    <strong>Dr. {{ appt.doctor.user.username }}</strong>
+                                    <span>Date: {{ appt.appointment_date }}</span>
+                                    <span>Time: {{ appt.appointment_time }}</span>
+                                    <span>Reason: {{ appt.reason|default:"General Consultation" }}</span>
+                                </div>
+
+                                {% if appt.status == 'CONFIRMED' %}
+                                    <span class="badge badge-confirmed">Confirmed</span>
+                                {% elif appt.status == 'PENDING' %}
+                                    <span class="badge badge-pending">Pending</span>
+                                {% elif appt.status == 'COMPLETED' %}
+                                    <span class="badge badge-completed">Completed</span>
+                                {% elif appt.status == 'CANCELLED' %}
+                                    <span class="badge badge-cancelled">Cancelled</span>
+                                {% else %}
+                                    <span class="badge">{{ appt.get_status_display }}</span>
+                                {% endif %}
+
+                            </div>
+
+                        {% endfor %}
+
+                    {% else %}
+
+                        <div class="empty-message">
+                            <p>No appointments scheduled yet.</p>
+                            <p>Book your first appointment to get started!</p>
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+                <!-- Patient Profile -->
+                <div class="panel" id="profile">
+
+                    <div class="panel-header">
+                        <h3>My Profile</h3>
+                    </div>
+
+                    <div class="profile-row">
+                        <span>Username</span>
+                        <strong>{{ request.user.username }}</strong>
+                    </div>
+
+                    <div class="profile-row">
+                        <span>Email</span>
+                        <strong>{{ request.user.email|default:"Not provided" }}</strong>
+                    </div>
+
+                    <div class="profile-row">
+                        <span>Phone</span>
+                        <strong>{{ request.user.phone|default:"Not provided" }}</strong>
+                    </div>
+
+                    <div class="profile-row">
+                        <span>Account Role</span>
+                        <strong>{{ request.user.get_role_display }}</strong>
+                    </div>
+
+                </div>
+
+            </section>
+        </main>
+    </div>
+
+    <script>
+        const searchInput = document.getElementById('quickSearch');
+        const cards = document.querySelectorAll('#actionCards .card');
+
+        searchInput.addEventListener('input', function () {
+            const query = this.value.trim().toLowerCase();
+            cards.forEach(card => {
+                const text = card.textContent.toLowerCase();
+                card.style.display = text.includes(query) ? 'flex' : 'none';
+            });
+        });
+    </script>
+
+</body>
+</html>

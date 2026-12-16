@@ -1,0 +1,190 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediSlot | Search Doctors</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f1f6f8;
+            color: #334155;
+        }
+
+        header {
+            background: #087e8b;
+            color: white;
+            padding: 22px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+        }
+
+        .container {
+            max-width: 1150px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        h1 {
+            color: #174b55;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #64748b;
+            margin-bottom: 25px;
+        }
+
+        .search-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .search-form input {
+            flex: 1;
+            padding: 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        button {
+            background: #087e8b;
+            color: white;
+            border: none;
+            padding: 14px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .doctor-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+        }
+
+        .doctor-card {
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            box-shadow: 0 5px 18px rgba(0,0,0,0.05);
+        }
+
+        .doctor-card h3 {
+            color: #087e8b;
+            margin-bottom: 15px;
+        }
+
+        .doctor-card p {
+            margin: 10px 0;
+            color: #64748b;
+        }
+
+        .fee {
+            color: #174b55;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        .empty {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        @media(max-width: 500px) {
+            .search-form {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>MediSlot</h2>
+    <a href="{% url 'patient-dashboard' %}">Back to Dashboard</a>
+</header>
+
+<div class="container">
+
+    <h1>Find Your Doctor</h1>
+    <p class="subtitle">
+        Search doctors by name, specialization or hospital.
+    </p>
+
+    <form method="GET" class="search-form">
+        <input
+            type="text"
+            name="q"
+            placeholder="Search doctors..."
+            value="{{ query }}"
+        >
+        <button type="submit">Search</button>
+    </form>
+
+    {% if doctors %}
+        <div class="doctor-grid">
+
+            {% for doctor in doctors %}
+                <div class="doctor-card">
+
+                    <h3>Dr. {{ doctor.user.username }}</h3>
+
+                    <p>
+                        <strong>Specialization:</strong>
+                        {{ doctor.specialization }}
+                    </p>
+
+                    <p>
+                        <strong>Qualification:</strong>
+                        {{ doctor.qualification }}
+                    </p>
+
+                    <p>
+                        <strong>Experience:</strong>
+                        {{ doctor.experience }} years
+                    </p>
+
+                    <p>
+                        <strong>Hospital:</strong>
+                        {{ doctor.hospital }}
+                    </p>
+
+                    <div class="fee">
+                        Consultation Fee: ₹{{ doctor.consultation_fee }}
+                    </div>
+
+                </div>
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+        <div class="empty">
+            <h3>No doctors found</h3>
+            <p>Try searching with another name or specialization.</p>
+        </div>
+    {% endif %}
+
+</div>
+
+</body>
+</html>

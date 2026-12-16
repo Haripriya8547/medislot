@@ -1,0 +1,44 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Available Doctors - MediSlot</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            padding: 30px;
+        }
+
+        h1 {
+            color: #0f766e;
+            text-align: center;
+        }
+
+        .doctor-card {
+            background: white;
+            padding: 20px;
+            margin: 20px auto;
+            max-width: 600px;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px #ddd;
+        }
+
+        .doctor-card h2 {
+            color: #0f766e;
+        }
+    </style>
+</head>
+<body>
+    <h1>Welcome to MediSlot</h1>
+    <h2>Available Doctors</h2>
+
+    {% for doctor in doctors %}
+        <p>Dr. {{ doctor.user.username }}</p>
+        <p>{{ doctor.specialization }}</p>
+    {% empty %}
+        <p>No doctors available currently.</p>
+    {% endfor %}
+
+</body>
+</html>
