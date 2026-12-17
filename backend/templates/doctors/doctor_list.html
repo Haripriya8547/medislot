@@ -1,0 +1,214 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediSlot | Available Doctors</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f8fa;
+            color: #263238;
+        }
+
+        .sidebar {
+            width: 240px;
+            height: 100vh;
+            background: #087e8b;
+            color: white;
+            position: fixed;
+            padding: 30px 20px;
+        }
+
+        .sidebar h2 {
+            margin-bottom: 40px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: white;
+            text-decoration: none;
+            padding: 14px;
+            margin: 10px 0;
+            border-radius: 8px;
+        }
+
+        .sidebar a:hover {
+            background: #06636e;
+        }
+
+        .main {
+            margin-left: 240px;
+            padding: 35px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .welcome {
+            background: #087e8b;
+            color: white;
+            padding: 28px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .welcome h1 {
+            margin-bottom: 10px;
+        }
+
+        .doctor-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 22px;
+            margin-top: 20px;
+        }
+
+        .doctor-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 5px 18px rgba(0,0,0,0.05);
+        }
+
+        .doctor-icon {
+            width: 55px;
+            height: 55px;
+            background: #e0f5f5;
+            color: #087e8b;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 25px;
+            margin-bottom: 15px;
+        }
+
+        .doctor-card h3 {
+            margin-bottom: 15px;
+            color: #087e8b;
+        }
+
+        .doctor-card p {
+            margin: 12px 0;
+            color: #52616b;
+            font-size: 14px;
+        }
+
+        .book-btn {
+            display: block;
+            text-align: center;
+            background: #087e8b;
+            color: white;
+            text-decoration: none;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .book-btn:hover {
+            background: #06636e;
+        }
+
+        .empty {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        @media(max-width: 700px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="sidebar">
+    <h2> MediSlot </h2>
+
+    <a href="{% url 'patient-dashboard' %}">Dashboard</a>
+    <a href="{% url 'doctor-search' %}">Find Doctors</a>
+    <a href="#">My Appointments</a>
+    <a href="#">My Profile</a>
+    <a href="{% url 'login' %}">Logout</a>
+</div>
+
+<div class="main">
+
+    <div class="topbar">
+        <h2>Available Doctors</h2>
+        <span>Welcome, {{ request.user.username }}</span>
+    </div>
+
+    <div class="welcome">
+        <h1>Find Your Doctor</h1>
+        <p>Choose the right specialist and book your appointment easily.</p>
+    </div>
+
+    <h2>Our Doctors</h2>
+
+    <div class="doctor-grid">
+
+        {% for doctor in doctors %}
+
+        <div class="doctor-card">
+
+            <div class="doctor-icon">✚</div>
+
+            <h3>Dr. {{ doctor.user.username }}</h3>
+
+            <p><strong>Specialization:</strong> {{ doctor.specialization }}</p>
+
+            <p><strong>Qualification:</strong> {{ doctor.qualification }}</p>
+
+            <p><strong>Experience:</strong> {{ doctor.experience }} years</p>
+
+            <p><strong>Hospital:</strong> {{ doctor.hospital }}</p>
+
+            <p><strong>Consultation Fee:</strong> ₹{{ doctor.consultation_fee }}</p>
+
+            <a href="{% url 'book-appointment' doctor.id %}" class="book-btn">
+                Book Appointment
+            </a>
+
+        </div>
+
+        {% empty %}
+
+        <div class="empty">
+            <h3>No doctors available currently.</h3>
+            <p>Please check again later.</p>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+</body>
+</html>

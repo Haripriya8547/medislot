@@ -2,9 +2,23 @@
 from rest_framework import generics, permissions
 from rest_framework.exceptions import PermissionDenied
 
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.views import View
+from django.contrib import messages
+from django.utils import timezone
+from django.http import HttpResponseForbidden
+
+from datetime import date, time
+
 from .models import Appointment
 from .serializers import AppointmentSerializer
+from doctors.models import Doctor, DoctorAvailability
 
+
+# =====================================
+# APPOINTMENT API LIST AND CREATE
+# =====================================
 
 class AppointmentListCreateView(generics.ListCreateAPIView):
 
@@ -47,6 +61,10 @@ class AppointmentListCreateView(generics.ListCreateAPIView):
 
         serializer.save(patient=self.request.user)
 
+
+# =====================================
+# APPOINTMENT API DETAIL
+# =====================================
 
 class AppointmentDetailView(generics.RetrieveUpdateDestroyAPIView):
 
@@ -92,3 +110,190 @@ class AppointmentDetailView(generics.RetrieveUpdateDestroyAPIView):
             )
 
         return super().destroy(request, *args, **kwargs)
+
+
+# =====================================
+# BOOK APPOINTMENT PAGE
+# =====================================
+
+class BookAppointmentPageView(LoginRequiredMixin, View):
+
+    login_url = 'login'
+
+    def get(self, request, doctor_id):
+
+        if request.user.role != 'PATIENT':
+            return redirect('login')
+
+        doctor = get_object_or_404(
+            Doctor,
+            id=doctor_id,
+            user__is_active=True
+        )
+
+        return render(
+            request,
+            'appointments/book_appointment.html',
+            {'doctor': doctor}
+        )
+
+    def post(self, request, doctor_id):
+
+        if request.user.role != 'PATIENT':
+            return redirect('login')
+
+        doctor = get_object_or_404(
+            Doctor,
+            id=doctor_id,
+            user__is_active=True
+        )
+
+        try:
+            appointment_date = date.fromisoformat(
+                request.POST.get('appointment_date', '')
+            )
+
+            appointment_time = time.fromisoformat(
+                request.POST.get('appointment_time', '')
+            )
+
+        except ValueError:
+            messages.error(
+                request,
+                'Please enter a valid date and time.'
+            )
+            return render(
+                request,
+                'appointments/book_appointment.html',
+                {'doctor': doctor}
+            )
+
+        if appointment_date < timezone.localdate():
+            messages.error(
+                request,
+                'Please select a future date.'
+            )
+            return render(
+                request,
+                'appointments/book_appointment.html',
+                {'doctor': doctor}
+            )
+
+        day = appointment_date.strftime('%A').upper()
+
+        availability = DoctorAvailability.objects.filter(
+            doctor=doctor,
+            day=day,
+            start_time__lte=appointment_time,
+            end_time__gt=appointment_time
+        ).exists()
+
+        if not availability:
+            messages.error(
+                request,
+                'Doctor is not available at this date and time.'
+            )
+            return render(
+                request,
+                'appointments/book_appointment.html',
+                {'doctor': doctor}
+            )
+
+        already_booked = Appointment.objects.filter(
+            doctor=doctor,
+            appointment_date=appointment_date,
+            appointment_time=appointment_time,
+            status__in=['PENDING', 'CONFIRMED']
+        ).exists()
+
+        if already_booked:
+            messages.error(
+                request,
+                'This time slot is already booked.'
+            )
+            return render(
+                request,
+                'appointments/book_appointment.html',
+                {'doctor': doctor}
+            )
+
+        Appointment.objects.create(
+            patient=request.user,
+            doctor=doctor,
+            appointment_date=appointment_date,
+            appointment_time=appointment_time,
+            reason=request.POST.get('reason', ''),
+            status='PENDING'
+        )
+
+        messages.success(
+            request,
+            'Appointment booked successfully!'
+        )
+
+        return redirect('patient-dashboard')
+
+
+
+class CancelAppointmentView(LoginRequiredMixin, View):
+
+    login_url = 'login'
+
+    def post(self, request, pk):
+
+        appointment = get_object_or_404(
+            Appointment.objects.select_related(
+                'patient',
+                'doctor',
+                'doctor__user'
+            ),
+            pk=pk
+        )
+
+        user = request.user
+
+        # Patient can cancel own appointment
+        if user.role == 'PATIENT':
+
+            allowed = appointment.patient_id == user.id
+
+        # Doctor can cancel appointments assigned to them
+        elif user.role == 'DOCTOR':
+
+            allowed = appointment.doctor.user_id == user.id
+
+        else:
+
+            allowed = False
+
+        if not allowed:
+
+            return HttpResponseForbidden(
+                'You are not allowed to cancel this appointment.'
+            )
+
+        if appointment.status not in ['PENDING', 'CONFIRMED']:
+
+            messages.error(
+                request,
+                'This appointment cannot be cancelled.'
+            )
+
+        else:
+
+            appointment.status = 'CANCELLED'
+
+            appointment.save(
+                update_fields=['status']
+            )
+
+            messages.success(
+                request,
+                'Appointment cancelled successfully!'
+            )
+
+        if user.role == 'PATIENT':
+
+            return redirect('patient-dashboard')
+
+        return redirect('doctor-dashboard')

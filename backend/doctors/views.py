@@ -13,7 +13,7 @@ from django.utils.decorators import method_decorator
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.views import View
 from django.http import HttpResponseForbidden
-
+from django.http import HttpResponse
 class DoctorListCreateView(generics.ListCreateAPIView):
 
     queryset = Doctor.objects.select_related('user')
@@ -122,7 +122,6 @@ class AvailabilityDetailView(generics.RetrieveUpdateDestroyAPIView):
         return super().destroy(request, *args, **kwargs)
 
 
-
 class DoctorSearchPageView(LoginRequiredMixin, View):
 
     login_url = 'login'
@@ -134,16 +133,12 @@ class DoctorSearchPageView(LoginRequiredMixin, View):
                 'Only patients can search doctors.'
             )
 
-        doctors = Doctor.objects.select_related(
-            'user'
-        ).filter(user__is_active=True)
-
-        context = {
-            'doctors': doctors
-        }
+        doctors = Doctor.objects.select_related('user').filter(
+            user__is_active=True
+        )
 
         return render(
-            request,
-            'doctors/doctor_list.html',
-            context
-        )
+    request,
+    'doctors/doctor_list.html',
+    {'doctors': doctors}
+)

@@ -28,7 +28,7 @@ from django.db.models import Q
 from django.utils import timezone
 
 from appointments.models import Appointment
-from doctors.models import Doctor
+from doctors.models import Doctor, DoctorAvailability
 from prescriptions.models import Prescription
 
 
@@ -343,13 +343,43 @@ class PatientDashboardView(APIView):
         )
 
 @method_decorator(login_required(login_url='login'), name='dispatch')
+@method_decorator(login_required(login_url='login'), name='dispatch')
 class DoctorDashboardView(APIView):
 
     def get(self, request):
+
         if request.user.role != 'DOCTOR':
             return redirect('login')
 
-        return render(request, 'doctor/dashboard.html')
+        doctor = Doctor.objects.filter(
+            user=request.user
+        ).first()
+
+        appointments = Appointment.objects.filter(
+            doctor__user=request.user
+        ).select_related(
+            'patient', 'doctor', 'doctor__user'
+        ).order_by(
+            '-appointment_date', '-appointment_time'
+        )
+
+        availabilities = (
+            DoctorAvailability.objects.filter(doctor=doctor)
+            if doctor else DoctorAvailability.objects.none()
+        )
+
+        context = {
+            'doctor': doctor,
+            'appointments': appointments[:10],
+            'total_appointments': appointments.count(),
+            'pending_count': appointments.filter(status='PENDING').count(),
+            'confirmed_count': appointments.filter(status='CONFIRMED').count(),
+            'completed_count': appointments.filter(status='COMPLETED').count(),
+            'availabilities': availabilities,
+        }
+
+        return render(request, 'doctor/dashboard.html', context)
+
 
 
 @method_decorator(login_required(login_url='login'), name='dispatch')
@@ -359,7 +389,100 @@ class AdminDashboardView(APIView):
         if request.user.role != 'ADMIN':
             return redirect('login')
 
-        return render(request, 'admin/dashboard.html')
+        pending_doctors = User.objects.filter(
+            role='DOCTOR',
+            is_active=False
+        ).order_by('-date_joined')
+
+        context = {
+            'pending_doctors': pending_doctors,
+            'pending_count': pending_doctors.count(),
+        }
+
+        return render(
+            request,
+            'admin/dashboard.html',
+            context
+        )
+
+
+@method_decorator(login_required(login_url='login'), name='dispatch')
+class DoctorApprovalView(APIView):
+
+    def get(self, request, user_id):
+        if request.user.role != 'ADMIN':
+            return redirect('login')
+
+        doctor_user = User.objects.filter(
+            id=user_id,
+            role='DOCTOR',
+            is_active=False
+        ).first()
+
+        if not doctor_user:
+            return redirect('admin-dashboard')
+
+        return render(
+            request,
+            'admin/doctor_approval.html',
+            {'doctor_user': doctor_user}
+        )
+
+    def post(self, request, user_id):
+        if request.user.role != 'ADMIN':
+            return redirect('login')
+
+        doctor_user = User.objects.filter(
+            id=user_id,
+            role='DOCTOR',
+            is_active=False
+        ).first()
+
+        if not doctor_user:
+            return redirect('admin-dashboard')
+
+        specialization = request.POST.get('specialization', '').strip()
+        qualification = request.POST.get('qualification', '').strip()
+        experience = request.POST.get('experience', '')
+        hospital = request.POST.get('hospital', '').strip()
+        consultation_fee = request.POST.get('consultation_fee', '')
+
+        if not all([
+            specialization, qualification, experience,
+            hospital, consultation_fee
+        ]):
+            return render(request, 'admin/doctor_approval.html', {
+                'doctor_user': doctor_user,
+                'error': 'Please fill all fields.'
+            })
+
+        try:
+            experience = int(experience)
+            consultation_fee = float(consultation_fee)
+
+            if experience < 0 or consultation_fee < 0:
+                raise ValueError
+
+            with transaction.atomic():
+                Doctor.objects.create(
+                    user=doctor_user,
+                    specialization=specialization,
+                    qualification=qualification,
+                    experience=experience,
+                    hospital=hospital,
+                    consultation_fee=consultation_fee
+                )
+
+                doctor_user.is_active = True
+                doctor_user.save(update_fields=['is_active'])
+
+        except (ValueError, TypeError):
+            return render(request, 'admin/doctor_approval.html', {
+                'doctor_user': doctor_user,
+                'error': 'Enter valid experience and consultation fee.'
+            })
+
+        return redirect('admin-dashboard')
 
        
 

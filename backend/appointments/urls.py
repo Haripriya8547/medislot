@@ -2,10 +2,18 @@
 from django.urls import path
 from .views import (
     AppointmentListCreateView,
-    AppointmentDetailView
+    AppointmentDetailView,
+    BookAppointmentPageView,
+    CancelAppointmentView
 )
 
 urlpatterns = [
+
+    path(
+        'book/<int:doctor_id>/',
+        BookAppointmentPageView.as_view(),
+        name='book-appointment'
+    ),
 
     path(
         '',
@@ -18,5 +26,11 @@ urlpatterns = [
         AppointmentDetailView.as_view(),
         name='appointment-detail'
     ),
+
+    path(
+    'cancel/<int:pk>/',
+    CancelAppointmentView.as_view(),
+    name='cancel-appointment'
+),
 
 ]

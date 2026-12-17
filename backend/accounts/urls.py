@@ -8,6 +8,7 @@ from .views import (
     PatientDashboardView,
 DoctorDashboardView,
 AdminDashboardView,
+DoctorApprovalView,
 DoctorSearchPageView
 )
  
@@ -20,6 +21,6 @@ urlpatterns = [
     path('patient/dashboard/', PatientDashboardView.as_view(), name='patient-dashboard'),
 path('doctor/dashboard/', DoctorDashboardView.as_view(), name='doctor-dashboard'),
 path('admin/dashboard/', AdminDashboardView.as_view(), name='admin-dashboard'),
-path('patient/doctors/',DoctorSearchPageView.as_view(),name='doctor-search'
-),
+path('admin/approve-doctor/<int:user_id>/',DoctorApprovalView.as_view(),name='approve-doctor'),
+path('patient/doctors/',DoctorSearchPageView.as_view(),name='doctor-search'),
 ]
