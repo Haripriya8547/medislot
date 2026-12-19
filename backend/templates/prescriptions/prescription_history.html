@@ -1,0 +1,87 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediSlot | Prescription History</title>
+
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/prescription.css' %}">
+</head>
+
+<body>
+
+<div class="prescription-container">
+
+    <div class="page-header">
+        <h1>My Prescriptions</h1>
+        <p>View your medical prescriptions and doctor's instructions.</p>
+    </div>
+
+    {% if prescriptions %}
+
+        {% for prescription in prescriptions %}
+
+            <div class="form-card prescription-history-card">
+
+                <div class="history-header">
+                    <h3>Prescription #{{ prescription.id }}</h3>
+                    <span>{{ prescription.prescribed_date }}</span>
+                </div>
+
+                <div class="history-details">
+
+                    <div class="history-item">
+                        <label>Doctor</label>
+                        <p>Dr. {{ prescription.doctor.username }}</p>
+                    </div>
+
+                    <div class="history-item">
+                        <label>Appointment Date</label>
+                        <p>{{ prescription.appointment.appointment_date }}</p>
+                    </div>
+
+                    <div class="history-item">
+                        <label>Diagnosis</label>
+                        <p>{{ prescription.diagnosis|linebreaksbr }}</p>
+                    </div>
+
+                    <div class="history-item">
+                        <label>Medicines</label>
+                        <p>{{ prescription.medicines|linebreaksbr }}</p>
+                    </div>
+
+                    <div class="history-item">
+                        <label>Instructions</label>
+
+                        {% if prescription.instructions %}
+                            <p>{{ prescription.instructions|linebreaksbr }}</p>
+                        {% else %}
+                            <p>No additional instructions.</p>
+                        {% endif %}
+                    </div>
+
+                </div>
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="empty-state">
+            <h3>No Prescriptions Found</h3>
+            <p>Your prescriptions will appear here after your doctor issues them.</p>
+        </div>
+
+    {% endif %}
+
+    <a href="{% url 'patient-dashboard' %}" class="back-btn">
+        Back to Dashboard
+    </a>
+
+</div>
+
+</body>
+</html>

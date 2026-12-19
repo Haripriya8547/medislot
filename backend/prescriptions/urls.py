@@ -3,7 +3,10 @@ from django.urls import path
 
 from .views import (
     PrescriptionListCreateView,
-    PrescriptionDetailView
+    PrescriptionDetailView,
+     DoctorAddPrescriptionView,
+    PatientPrescriptionListView,
+
 )
 
 urlpatterns = [
@@ -19,5 +22,17 @@ urlpatterns = [
         PrescriptionDetailView.as_view(),
         name='prescription-detail'
     ),
+      path(
+        'add/<int:appointment_id>/',
+        DoctorAddPrescriptionView.as_view(),
+        name='add-prescription'
+    ),
+
+    path(
+        'history/',
+        PatientPrescriptionListView.as_view(),
+        name='prescription-history'
+    ),
+
 
 ]

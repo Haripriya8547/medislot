@@ -973,8 +973,14 @@
                                         Cancel
                                     </button>
                                 </form>
+                        
                             {% endif %}
-
+                            
+{% if appt.status == 'COMPLETED' %}
+    <a href="{% url 'add-prescription' appt.id %}" class="btn-primary">
+        Add Prescription
+    </a>
+{% endif %}
                         </div>
                     </div>
 
