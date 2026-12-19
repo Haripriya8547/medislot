@@ -285,9 +285,7 @@ class LoginPageView(APIView):
             'error': 'Invalid username or password.'
         })
 
-        from django.contrib.auth.decorators import login_required
-from django.utils.decorators import method_decorator
-
+       
 
 
 @method_decorator(login_required(login_url='login'), name='dispatch')
