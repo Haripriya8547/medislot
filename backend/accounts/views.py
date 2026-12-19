@@ -1,7 +1,5 @@
-
 import secrets
 from datetime import timedelta
-
 from django.conf import settings
 from django.contrib.auth.hashers import make_password, check_password
 from django.core.exceptions import ValidationError
@@ -9,27 +7,24 @@ from django.core.validators import validate_email
 from django.core.mail import send_mail
 from django.db import transaction
 from django.utils import timezone
-
 from rest_framework import generics, status
 from rest_framework.views import APIView
 from rest_framework.response import Response
-
 from .models import User, EmailOTP
 from .serializers import UserSerializer
-
 from django.contrib.auth import authenticate, login
 from django.shortcuts import render, redirect
-
 from django.contrib.auth.decorators import login_required
 from django.utils.decorators import method_decorator
 from django.shortcuts import render, redirect
-
 from django.db.models import Q
 from django.utils import timezone
-
 from appointments.models import Appointment
 from doctors.models import Doctor, DoctorAvailability
 from prescriptions.models import Prescription
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.views import View
+from chat.models import Message
 
 
 class GenerateOTPView(APIView):
@@ -334,6 +329,13 @@ class PatientDashboardView(APIView):
             'doctors_count': Doctor.objects.filter(
                 user__is_active=True
             ).count(),
+
+            'unread_messages_count': Message.objects.filter(
+    chat_room__appointment__patient=request.user,
+    is_read=False
+).exclude(
+    sender=request.user
+).count(),
         }
 
         return render(
@@ -341,9 +343,56 @@ class PatientDashboardView(APIView):
             'patient/dashboard.html',
             context
         )
+class PatientAppointmentHistoryView(LoginRequiredMixin, View):
+
+    login_url = 'login'
+
+    def get(self, request):
+
+        if request.user.role != 'PATIENT':
+            return redirect('login')
+
+        appointments = Appointment.objects.filter(
+            patient=request.user
+        ).select_related(
+            'doctor',
+            'doctor__user'
+        ).order_by(
+            '-appointment_date',
+            '-appointment_time'
+        )
+
+        context = {
+            'appointments': appointments,
+
+            'total_count': appointments.count(),
+
+            'pending_count': appointments.filter(
+                status='PENDING'
+            ).count(),
+
+            'confirmed_count': appointments.filter(
+                status='CONFIRMED'
+            ).count(),
+
+            'completed_count': appointments.filter(
+                status='COMPLETED'
+            ).count(),
+
+            'cancelled_count': appointments.filter(
+                status='CANCELLED'
+            ).count(),
+        }
+
+        return render(
+            request,
+            'patient/appointment_history.html',
+            context
+        )
+
 
 @method_decorator(login_required(login_url='login'), name='dispatch')
-@method_decorator(login_required(login_url='login'), name='dispatch')
+
 class DoctorDashboardView(APIView):
 
     def get(self, request):
@@ -376,9 +425,16 @@ class DoctorDashboardView(APIView):
             'confirmed_count': appointments.filter(status='CONFIRMED').count(),
             'completed_count': appointments.filter(status='COMPLETED').count(),
             'availabilities': availabilities,
+            'availability_days': DoctorAvailability.DAYS,
+            'unread_messages_count': Message.objects.filter(
+    chat_room__appointment__doctor__user=request.user,
+    is_read=False
+).exclude(
+    sender=request.user
+).count(),
         }
 
-        return render(request, 'doctor/dashboard.html', context)
+        return render(request, 'doctors/dashboard.html', context)
 
 
 

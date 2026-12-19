@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediSlot | Messages</title>
+
+    <style>
+        :root {
+            --brand: #0d9488;
+            --brand-dark: #0f766e;
+            --brand-soft: #ccfbf1;
+            --navy: #0f172a;
+            --text: #334155;
+            --muted: #64748b;
+            --bg: #f4f7f9;
+            --surface: #ffffff;
+            --border: #e2e8f0;
+            --success-bg: #d1fae5;
+            --success-text: #047857;
+            --warn-bg: #fff3cd;
+            --warn-text: #9a6700;
+            --info-bg: #e0e7ff;
+            --info-text: #4338ca;
+            --danger-bg: #fee2e2;
+            --danger-text: #b91c1c;
+            --unread-accent: #ef4444;
+            --shadow: 0 6px 22px rgba(15, 23, 42, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* Sticky Topbar */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            padding: 14px 4%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--navy);
+        }
+
+        .brand-mark {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #0d9488, #0f172a);
+            color: #ffffff;
+            display: grid;
+            place-items: center;
+            font-weight: 800;
+            font-size: 19px;
+        }
+
+        .brand-text strong {
+            display: block;
+            font-size: 18px;
+            line-height: 1.1;
+        }
+
+        .brand-text span {
+            font-size: 11px;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+        }
+
+        .navbar-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-chip {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            padding: 5px 12px 5px 5px;
+            border-radius: 999px;
+        }
+
+        .user-dot {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--brand);
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 12.5px;
+            display: grid;
+            place-items: center;
+        }
+
+        .user-chip span {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--navy);
+        }
+
+        .back-link {
+            color: var(--navy);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 8px 14px;
+            border-radius: 9px;
+            border: 1px solid var(--border);
+            background: #ffffff;
+            transition: background 0.15s;
+        }
+
+        .back-link:hover {
+            background: var(--bg);
+        }
+
+        /* Container */
+        .container {
+            max-width: 1020px;
+            margin: 0 auto;
+            padding: 28px 4% 48px;
+        }
+
+        /* Hero Banner */
+        .page-heading {
+            background: linear-gradient(125deg, #0f172a 0%, #0f766e 100%);
+            color: #ffffff;
+            border-radius: 18px;
+            padding: 26px 30px;
+            margin-bottom: 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            box-shadow: 0 14px 30px rgba(15, 23, 42, 0.14);
+        }
+
+        .page-heading h1 {
+            font-size: 26px;
+            margin-bottom: 5px;
+        }
+
+        .page-heading p {
+            color: rgba(255, 255, 255, 0.84);
+            font-size: 14px;
+        }
+
+        .count-pill {
+            background: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        /* Wrapper */
+        .chat-wrapper {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: var(--shadow);
+        }
+
+        .wrapper-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .wrapper-head h3 {
+            font-size: 18px;
+            color: var(--navy);
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding-bottom: 16px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .filter-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .filter-tab {
+            border: 1px solid var(--border);
+            background: var(--bg);
+            color: var(--muted);
+            padding: 6px 13px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .filter-tab:hover,
+        .filter-tab.active {
+            background: var(--brand);
+            border-color: var(--brand);
+            color: #ffffff;
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 8px 12px;
+            width: 250px;
+            max-width: 100%;
+        }
+
+        .search-box input {
+            border: none;
+            background: transparent;
+            outline: none;
+            width: 100%;
+            font-size: 13.5px;
+            color: var(--navy);
+        }
+
+        /* Chat Cards */
+        .chat-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .chat-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 20px;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            background: #fbfdfe;
+            transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
+            gap: 16px;
+        }
+
+        .chat-card.has-unread {
+            border-left: 4px solid var(--brand);
+            background: #f0fdfa;
+        }
+
+        .chat-card:hover {
+            border-color: var(--brand);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(13, 148, 136, 0.08);
+        }
+
+        .person {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            min-width: 0;
+        }
+
+        .avatar-wrap {
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 14px;
+            background: var(--brand-soft);
+            color: var(--brand-dark);
+            display: grid;
+            place-items: center;
+            font-size: 19px;
+            font-weight: 800;
+        }
+
+        .unread-dot {
+            position: absolute;
+            top: -3px;
+            right: -3px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--unread-accent);
+            border: 2px solid #ffffff;
+        }
+
+        .person-info h4 {
+            font-size: 16px;
+            color: var(--navy);
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .role-pill {
+            font-size: 11.5px;
+            font-weight: 600;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: #e2e8f0;
+            color: var(--navy);
+        }
+
+        .person-meta {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .card-actions {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .unread-badge {
+            display: inline-flex;
+            align-items: center;
+            background: var(--unread-accent);
+            color: #ffffff;
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 700;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 11px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 700;
+        }
+
+        .PENDING { background: var(--warn-bg); color: var(--warn-text); }
+        .CONFIRMED { background: var(--success-bg); color: var(--success-text); }
+        .COMPLETED { background: var(--info-bg); color: var(--info-text); }
+        .CANCELLED { background: var(--danger-bg); color: var(--danger-text); }
+
+        .open-btn {
+            background: linear-gradient(135deg, var(--brand), var(--brand-dark));
+            color: #ffffff;
+            text-decoration: none;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            white-space: nowrap;
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+
+        .open-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 14px rgba(13, 148, 136, 0.24);
+        }
+
+        .empty {
+            background: var(--bg);
+            border: 1px dashed #cbd5e1;
+            border-radius: 14px;
+            text-align: center;
+            padding: 50px 20px;
+        }
+
+        .empty-icon {
+            font-size: 40px;
+            margin-bottom: 12px;
+        }
+
+        .empty h3 {
+            color: var(--navy);
+            margin-bottom: 6px;
+        }
+
+        .empty p {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        @media (max-width: 720px) {
+            .navbar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .navbar-right {
+                justify-content: space-between;
+            }
+            .search-box {
+                width: 100%;
+            }
+            .chat-card {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+            .card-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+            .open-btn {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="navbar">
+        <a href="{% if request.user.role == 'PATIENT' %}{% url 'patient-dashboard' %}{% else %}{% url 'doctor-dashboard' %}{% endif %}" class="brand">
+            <div class="brand-mark">+</div>
+            <div class="brand-text">
+                <strong>MediSlot</strong>
+                <span>Messages</span>
+            </div>
+        </a>
+
+        <div class="navbar-right">
+            <div class="user-chip">
+                <div class="user-dot">{{ request.user.username|slice:":1"|upper }}</div>
+                <span>{{ request.user.username }}</span>
+            </div>
+
+            {% if request.user.role == 'PATIENT' %}
+                <a href="{% url 'patient-dashboard' %}" class="back-link">← Dashboard</a>
+            {% else %}
+                <a href="{% url 'doctor-dashboard' %}" class="back-link">← Dashboard</a>
+            {% endif %}
+        </div>
+    </header>
+
+    <main class="container">
+
+        <section class="page-heading">
+            <div>
+                <h1>Messages</h1>
+                <p>Communicate securely with your {% if request.user.role == 'PATIENT' %}doctor{% else %}patient{% endif %}.</p>
+            </div>
+            <span class="count-pill">{{ appointments|length }} Conversation{{ appointments|length|pluralize }}</span>
+        </section>
+
+        <section class="chat-wrapper">
+            <div class="wrapper-head">
+                <h3>My Conversations</h3>
+            </div>
+
+            <div class="toolbar">
+                <div class="filter-tabs" id="chatFilters">
+                    <button type="button" class="filter-tab active" data-filter="ALL">All</button>
+                    <button type="button" class="filter-tab" data-filter="UNREAD">Unread</button>
+                    <button type="button" class="filter-tab" data-filter="PENDING">Pending</button>
+                    <button type="button" class="filter-tab" data-filter="CONFIRMED">Confirmed</button>
+                    <button type="button" class="filter-tab" data-filter="COMPLETED">Completed</button>
+                </div>
+
+                <div class="search-box">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                    </svg>
+                    <input type="text" id="chatSearch" placeholder="Search name or date...">
+                </div>
+            </div>
+
+            {% if appointments %}
+                <div class="chat-list" id="chatList">
+                    {% for appointment in appointments %}
+                        <article class="chat-card {% if appointment.unread_count > 0 %}has-unread{% endif %}"
+                                 data-status="{{ appointment.status }}"
+                                 data-unread="{% if appointment.unread_count > 0 %}1{% else %}0{% endif %}">
+                            <div class="person">
+                                <div class="avatar-wrap">
+                                    <div class="avatar">
+                                        {% if request.user.role == 'PATIENT' %}
+                                            {{ appointment.doctor.user.username|slice:":1"|upper }}
+                                        {% else %}
+                                            {{ appointment.patient.username|slice:":1"|upper }}
+                                        {% endif %}
+                                    </div>
+                                    {% if appointment.unread_count > 0 %}
+                                        <span class="unread-dot"></span>
+                                    {% endif %}
+                                </div>
+
+                                <div class="person-info">
+                                    {% if request.user.role == 'PATIENT' %}
+                                        <h4>
+                                            Dr. {{ appointment.doctor.user.username }}
+                                            <span class="role-pill">{{ appointment.doctor.specialization }}</span>
+                                        </h4>
+                                    {% else %}
+                                        <h4>
+                                            {{ appointment.patient.username }}
+                                            <span class="role-pill">Patient</span>
+                                        </h4>
+                                    {% endif %}
+
+                                    <div class="person-meta">
+                                        <span>Appointment: {{ appointment.appointment_date|date:"d M Y" }}</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card-actions">
+                                {% if appointment.unread_count > 0 %}
+                                    <span class="unread-badge">{{ appointment.unread_count }} New</span>
+                                {% endif %}
+
+                                <span class="status {{ appointment.status }}">
+                                    {{ appointment.get_status_display }}
+                                </span>
+
+                                <a href="{% url 'chat-room' appointment.id %}" class="open-btn">
+                                    Open Conversation →
+                                </a>
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+
+                <div class="empty" id="noChatMatch" style="display: none;">
+                    <div class="empty-icon">🔍</div>
+                    <h3>No Matching Conversations</h3>
+                    <p>Try clearing the search box or switching filters.</p>
+                </div>
+            {% else %}
+                <div class="empty">
+                    <div class="empty-icon">💬</div>
+                    <h3>No Conversations Yet</h3>
+                    <p>Your appointment conversations will appear here.</p>
+                </div>
+            {% endif %}
+        </section>
+
+    </main>
+
+    <script>
+        const searchInput = document.getElementById('chatSearch');
+        const filterTabs = document.querySelectorAll('#chatFilters .filter-tab');
+        const chatCards = document.querySelectorAll('#chatList .chat-card');
+        const noMatchEl = document.getElementById('noChatMatch');
+        let activeFilter = 'ALL';
+
+        function filterChats() {
+            const q = searchInput ? searchInput.value.trim().toLowerCase() : '';
+            let visible = 0;
+
+            chatCards.forEach(card => {
+                const matchesFilter =
+                    activeFilter === 'ALL' ||
+                    (activeFilter === 'UNREAD' && card.dataset.unread === '1') ||
+                    card.dataset.status === activeFilter;
+
+                const matchesText = card.textContent.toLowerCase().includes(q);
+                const show = matchesFilter && matchesText;
+                card.style.display = show ? 'flex' : 'none';
+                if (show) visible++;
+            });
+
+            if (noMatchEl) {
+                noMatchEl.style.display = (chatCards.length > 0 && visible === 0) ? 'block' : 'none';
+            }
+        }
+
+        if (searchInput) {
+            searchInput.addEventListener('input', filterChats);
+        }
+
+        filterTabs.forEach(tab => {
+            tab.addEventListener('click', function () {
+                filterTabs.forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                activeFilter = this.dataset.filter;
+                filterChats();
+            });
+        });
+    </script>
+
+</body>
+</html>

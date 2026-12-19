@@ -31,6 +31,7 @@ INSTALLED_APPS = [
     'doctors',
     'appointments',
     'prescriptions',
+    'chat',
 ]
 
 

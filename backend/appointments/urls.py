@@ -4,7 +4,8 @@ from .views import (
     AppointmentListCreateView,
     AppointmentDetailView,
     BookAppointmentPageView,
-    CancelAppointmentView
+    CancelAppointmentView,
+    DoctorAppointmentStatusView
 )
 
 urlpatterns = [
@@ -31,6 +32,12 @@ urlpatterns = [
     'cancel/<int:pk>/',
     CancelAppointmentView.as_view(),
     name='cancel-appointment'
+),
+
+path(
+    'doctor/update-status/<int:appointment_id>/',
+    DoctorAppointmentStatusView.as_view(),
+    name='doctor-update-appointment'
 ),
 
 ]

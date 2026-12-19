@@ -6,7 +6,11 @@ from .views import (
     DoctorDetailView,
     AvailabilityListCreateView,
     AvailabilityDetailView,
-    DoctorSearchPageView
+    AddAvailabilityView,
+    DoctorSearchPageView,
+    EditAvailabilityView,
+DeleteAvailabilityView,
+EditDoctorProfileView
 )
 
 urlpatterns = [
@@ -24,6 +28,12 @@ urlpatterns = [
     ),
 
     path(
+        'availability/add/',
+        AddAvailabilityView.as_view(),
+        name='add-availability'
+    ),
+
+    path(
         'availability/',
         AvailabilityListCreateView.as_view(),
         name='availability-list-create'
@@ -37,8 +47,23 @@ urlpatterns = [
 
     path(
         'search/',
-         DoctorSearchPageView.as_view(), 
-         name='doctor-search'
-         ),
+        DoctorSearchPageView.as_view(),
+        name='doctor-search'
+    ),
+    path(
+    'availability/edit/<int:availability_id>/',
+    EditAvailabilityView.as_view(),
+    name='edit-availability'
+),
 
+path(
+    'availability/delete/<int:availability_id>/',
+    DeleteAvailabilityView.as_view(),
+    name='delete-availability'
+),
+path(
+    'profile/edit/',
+    EditDoctorProfileView.as_view(),
+    name='edit-doctor-profile'
+),
 ]

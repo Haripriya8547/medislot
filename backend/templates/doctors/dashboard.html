@@ -3,19 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MediSlot | Doctor Dashboard</title>
+    <title>MediSlot | Doctor Workspace</title>
 
     <style>
         :root {
-            --primary: #087e8b;
-            --primary-dark: #06636e;
-            --primary-light: #e6f4f5;
-            --ink: #174b55;
-            --text: #334155;
-            --muted: #64748b;
-            --bg: #f1f6f8;
+            --brand: #0d9488;
+            --brand-dark: #0f766e;
+            --brand-soft: #ccfbf1;
+            --slate-900: #0f172a;
+            --slate-700: #334155;
+            --slate-500: #64748b;
+            --slate-200: #e2e8f0;
+            --bg: #f4f7f9;
             --surface: #ffffff;
-            --border: #e2e8f0;
             --success-bg: #dcfce7;
             --success-text: #166534;
             --warn-bg: #fef3c7;
@@ -24,7 +24,7 @@
             --info-text: #1e40af;
             --danger-bg: #fee2e2;
             --danger-text: #991b1b;
-            --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+            --shadow: 0 6px 22px rgba(15, 23, 42, 0.05);
         }
 
         * {
@@ -36,173 +36,143 @@
 
         body {
             background: var(--bg);
-            color: var(--text);
+            color: var(--slate-700);
             min-height: 100vh;
-            display: flex;
         }
 
-        /* Sidebar */
-        .sidebar {
-            width: 250px;
-            background: linear-gradient(180deg, #0b5d68 0%, #087e8b 100%);
-            color: #ffffff;
-            padding: 28px 20px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
+        /* Sticky Top Header */
+        .topbar {
             position: sticky;
             top: 0;
-            height: 100vh;
-        }
-
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 36px;
-            padding: 0 8px;
-        }
-
-        .brand-logo {
-            width: 40px;
-            height: 40px;
-            border-radius: 12px;
-            background: rgba(255, 255, 255, 0.18);
-            display: grid;
-            place-items: center;
-        }
-
-        .brand h2 {
-            font-size: 22px;
-            letter-spacing: 0.3px;
-        }
-
-        .brand span {
-            display: block;
-            font-size: 11px;
-            opacity: 0.8;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        .nav-links {
-            list-style: none;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .nav-links a {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            color: rgba(255, 255, 255, 0.88);
-            text-decoration: none;
-            padding: 12px 14px;
-            border-radius: 10px;
-            font-size: 14px;
-            font-weight: 500;
-            transition: background 0.2s, color 0.2s, transform 0.15s;
-        }
-
-        .nav-links a:hover,
-        .nav-links a.active {
-            background: rgba(255, 255, 255, 0.18);
-            color: #ffffff;
-            transform: translateX(3px);
-        }
-
-        .sidebar-footer {
-            background: rgba(255, 255, 255, 0.12);
-            border-radius: 12px;
-            padding: 14px;
-            font-size: 13px;
-        }
-
-        .sidebar-footer strong {
-            display: block;
-            margin-bottom: 4px;
-        }
-
-        .sidebar-footer p {
-            opacity: 0.85;
-            font-size: 12px;
-            line-height: 1.4;
-        }
-
-        /* Main Area */
-        .main {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            min-width: 0;
-        }
-
-        .topbar {
-            background: var(--surface);
-            border-bottom: 1px solid var(--border);
-            padding: 16px 32px;
+            z-index: 50;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--slate-200);
+            padding: 14px 4%;
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 16px;
         }
 
-        .search-box {
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+        }
+
+        .brand {
             display: flex;
             align-items: center;
             gap: 10px;
-            background: var(--bg);
-            border: 1px solid var(--border);
+            text-decoration: none;
+            color: var(--slate-900);
+        }
+
+        .brand-badge {
+            width: 38px;
+            height: 38px;
             border-radius: 10px;
-            padding: 9px 14px;
-            width: 320px;
-            max-width: 100%;
+            background: linear-gradient(135deg, #0d9488, #0f172a);
+            color: #ffffff;
+            display: grid;
+            place-items: center;
+            font-weight: 800;
+            font-size: 19px;
         }
 
-        .search-box input {
-            border: none;
-            background: transparent;
-            outline: none;
-            width: 100%;
+        .brand-name strong {
+            display: block;
+            font-size: 18px;
+            line-height: 1.1;
+        }
+
+        .brand-name span {
+            font-size: 11px;
+            color: var(--slate-500);
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--slate-500);
             font-size: 14px;
-            color: var(--text);
+            font-weight: 600;
+            padding: 8px 13px;
+            border-radius: 8px;
+            transition: background 0.15s, color 0.15s;
         }
 
-        .user-pill {
+        .nav-links a:hover,
+        .nav-links a.active {
+            background: var(--brand-soft);
+            color: var(--brand-dark);
+        }
+
+        .topbar-right {
             display: flex;
             align-items: center;
             gap: 12px;
         }
 
+        .user-chip {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            background: var(--bg);
+            border: 1px solid var(--slate-200);
+            padding: 5px 12px 5px 5px;
+            border-radius: 999px;
+        }
+
         .avatar {
-            width: 40px;
-            height: 40px;
+            width: 32px;
+            height: 32px;
             border-radius: 50%;
-            background: var(--primary);
+            background: var(--brand);
             color: #ffffff;
             font-weight: 700;
+            font-size: 13px;
             display: grid;
             place-items: center;
-            font-size: 16px;
         }
 
-        .user-meta strong {
-            display: block;
-            font-size: 14px;
-            color: var(--ink);
+        .user-chip span {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--slate-900);
         }
 
-        .user-meta span {
-            font-size: 12px;
-            color: var(--muted);
+        .switch-link {
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--slate-700);
+            padding: 8px 13px;
+            border-radius: 8px;
+            border: 1px solid var(--slate-200);
+            background: #ffffff;
+            transition: border-color 0.15s, background 0.15s;
         }
 
+        .switch-link:hover {
+            border-color: #cbd5e1;
+            background: var(--bg);
+        }
+
+        /* Main Page */
         .container {
-            padding: 28px 32px 40px;
-            max-width: 1280px;
-            width: 100%;
+            max-width: 1320px;
             margin: 0 auto;
+            padding: 26px 4% 48px;
         }
 
         /* Alerts */
@@ -218,124 +188,196 @@
             border-radius: 10px;
             font-size: 14px;
             font-weight: 500;
+            border: 1px solid transparent;
         }
 
         .alert-success {
             background: var(--success-bg);
             color: var(--success-text);
+            border-color: #bbf7d0;
         }
 
         .alert-error {
             background: var(--danger-bg);
             color: var(--danger-text);
+            border-color: #fecaca;
         }
 
-        /* Welcome Hero */
-        .welcome {
-            background: linear-gradient(135deg, #087e8b 0%, #174b55 100%);
+        /* Hero Banner */
+        .hero {
+            background: linear-gradient(125deg, #0f172a 0%, #0f766e 100%);
             color: #ffffff;
-            padding: 28px 32px;
             border-radius: 18px;
-            margin-bottom: 26px;
+            padding: 26px 30px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 20px;
-            box-shadow: 0 12px 28px rgba(8, 126, 139, 0.22);
+            flex-wrap: wrap;
+            gap: 18px;
+            margin-bottom: 24px;
+            box-shadow: 0 14px 30px rgba(15, 23, 42, 0.14);
         }
 
-        .welcome h1 {
-            font-size: 26px;
-            margin-bottom: 8px;
+        .hero h1 {
+            font-size: 25px;
+            margin-bottom: 6px;
         }
 
-        .welcome p {
-            color: rgba(255, 255, 255, 0.86);
+        .hero p {
+            color: rgba(255, 255, 255, 0.82);
             font-size: 14px;
-            line-height: 1.5;
         }
 
-        .welcome-badge {
-            background: rgba(255, 255, 255, 0.16);
-            border: 1px solid rgba(255, 255, 255, 0.28);
-            padding: 10px 16px;
-            border-radius: 10px;
+        .hero-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .hero-pill {
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            padding: 8px 14px;
+            border-radius: 999px;
             font-size: 13px;
             font-weight: 600;
-            white-space: nowrap;
         }
 
-        /* Stats Grid */
-        .stats {
+        /* KPI Row */
+        .stats-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            grid-template-columns: repeat(4, 1fr);
             gap: 18px;
-            margin-bottom: 28px;
+            margin-bottom: 26px;
         }
 
-        .card {
+        .stat-card {
             background: var(--surface);
-            border: 1px solid var(--border);
-            padding: 22px;
-            border-radius: 16px;
+            border: 1px solid var(--slate-200);
+            border-radius: 15px;
+            padding: 20px;
             box-shadow: var(--shadow);
             display: flex;
             align-items: center;
-            gap: 16px;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .stat-card span {
+            display: block;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--slate-500);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .stat-card strong {
+            font-size: 28px;
+            color: var(--slate-900);
         }
 
         .stat-icon {
-            width: 48px;
-            height: 48px;
+            width: 46px;
+            height: 46px;
             border-radius: 12px;
-            background: var(--primary-light);
-            color: var(--primary);
             display: grid;
             place-items: center;
             flex-shrink: 0;
         }
 
-        .card h3 {
-            color: var(--muted);
-            font-size: 13px;
-            font-weight: 600;
-            margin-bottom: 4px;
-        }
+        .icon-total { background: #e0f2fe; color: #0369a1; }
+        .icon-pending { background: var(--warn-bg); color: var(--warn-text); }
+        .icon-confirmed { background: var(--success-bg); color: var(--success-text); }
+        .icon-completed { background: #ede9fe; color: #5b21b6; }
 
-        .card p {
-            font-size: 26px;
-            font-weight: 700;
-            color: var(--ink);
-        }
-
-        /* Bottom Grid */
-        .bottom-grid {
+        /* Workspace Layout */
+        .workspace {
             display: grid;
-            grid-template-columns: 2fr 1fr;
-            gap: 20px;
+            grid-template-columns: 1.45fr 1fr;
+            gap: 22px;
             align-items: start;
         }
 
         .panel {
             background: var(--surface);
-            border: 1px solid var(--border);
-            padding: 22px;
+            border: 1px solid var(--slate-200);
             border-radius: 16px;
+            padding: 22px;
             box-shadow: var(--shadow);
+            scroll-margin-top: 84px;
         }
 
         .panel-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 12px;
             margin-bottom: 16px;
-            padding-bottom: 12px;
-            border-bottom: 1px solid var(--border);
         }
 
         .panel-header h2 {
-            color: var(--ink);
             font-size: 18px;
+            color: var(--slate-900);
+        }
+
+        /* Appointment Filters */
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding-bottom: 14px;
+            margin-bottom: 14px;
+            border-bottom: 1px solid var(--slate-200);
+        }
+
+        .filter-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .filter-tab {
+            border: 1px solid var(--slate-200);
+            background: var(--bg);
+            color: var(--slate-500);
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .filter-tab:hover,
+        .filter-tab.active {
+            background: var(--brand);
+            border-color: var(--brand);
+            color: #ffffff;
+        }
+
+        .search-input {
+            padding: 8px 13px;
+            border: 1px solid var(--slate-200);
+            border-radius: 9px;
+            font-size: 13.5px;
+            width: 225px;
+            max-width: 100%;
+            outline: none;
+        }
+
+        .search-input:focus {
+            border-color: var(--brand);
+        }
+
+        /* Appointment Cards */
+        .appointment-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
         }
 
         .appointment-item {
@@ -343,29 +385,46 @@
             justify-content: space-between;
             align-items: flex-start;
             gap: 14px;
-            padding: 14px 0;
-            border-bottom: 1px solid var(--border);
+            padding: 15px 16px;
+            border: 1px solid var(--slate-200);
+            border-radius: 12px;
+            background: #fbfdfe;
+            transition: border-color 0.15s;
         }
 
-        .appointment-item:last-child {
-            border-bottom: none;
-            padding-bottom: 0;
+        .appointment-item:hover {
+            border-color: #99f6e4;
         }
 
-        .appointment-info {
+        .appt-left {
             display: flex;
-            flex-direction: column;
-            gap: 4px;
+            gap: 12px;
+        }
+
+        .patient-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: var(--brand-soft);
+            color: var(--brand-dark);
+            font-weight: 700;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
         }
 
         .appointment-info strong {
-            color: var(--ink);
+            display: block;
+            color: var(--slate-900);
             font-size: 15px;
+            margin-bottom: 4px;
         }
 
         .appointment-info span {
+            display: block;
             font-size: 13px;
-            color: var(--muted);
+            color: var(--slate-500);
+            line-height: 1.45;
         }
 
         .appointment-actions {
@@ -373,6 +432,7 @@
             flex-direction: column;
             align-items: flex-end;
             gap: 8px;
+            flex-shrink: 0;
         }
 
         .badge {
@@ -381,9 +441,8 @@
             border-radius: 999px;
             font-size: 12px;
             font-weight: 600;
-            white-space: nowrap;
-            background: #e2e8f0;
-            color: #475569;
+            background: var(--slate-200);
+            color: var(--slate-700);
         }
 
         .badge-confirmed { background: var(--success-bg); color: var(--success-text); }
@@ -392,7 +451,7 @@
         .badge-cancelled { background: var(--danger-bg); color: var(--danger-text); }
 
         .btn-cancel {
-            background: transparent;
+            background: #ffffff;
             color: var(--danger-text);
             border: 1px solid #fecaca;
             padding: 6px 12px;
@@ -400,22 +459,17 @@
             font-size: 12px;
             font-weight: 600;
             cursor: pointer;
-            transition: background 0.2s;
         }
 
         .btn-cancel:hover {
             background: var(--danger-bg);
         }
 
-        .empty {
-            text-align: center;
-            padding: 28px 16px;
-            background: var(--bg);
-            border: 1px dashed #cbd5e1;
-            border-radius: 12px;
-            color: var(--muted);
-            font-size: 14px;
-            line-height: 1.6;
+        /* Side Column */
+        .side-column {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
         }
 
         .profile-row {
@@ -423,8 +477,8 @@
             justify-content: space-between;
             align-items: center;
             gap: 12px;
-            padding: 12px 0;
-            border-bottom: 1px solid var(--border);
+            padding: 11px 0;
+            border-bottom: 1px solid var(--slate-200);
             font-size: 13.5px;
         }
 
@@ -434,294 +488,778 @@
         }
 
         .profile-row span {
-            color: var(--muted);
+            color: var(--slate-500);
         }
 
         .profile-row strong {
-            color: var(--ink);
+            color: var(--slate-900);
             text-align: right;
         }
 
-        @media (max-width: 960px) {
-            body {
-                flex-direction: column;
+        /* Availability Forms */
+        .add-form {
+            background: var(--bg);
+            border: 1px solid var(--slate-200);
+            border-radius: 12px;
+            padding: 16px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .form-group.full {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--slate-700);
+        }
+
+        .form-group select,
+        .form-group input {
+            width: 100%;
+            padding: 9px 11px;
+            border: 1px solid var(--slate-200);
+            border-radius: 8px;
+            font-size: 13.5px;
+            background: #ffffff;
+            outline: none;
+        }
+
+        .form-group select:focus,
+        .form-group input:focus {
+            border-color: var(--brand);
+        }
+
+        .btn-primary {
+            width: 100%;
+            margin-top: 12px;
+            background: var(--brand);
+            color: #ffffff;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-primary:hover {
+            background: var(--brand-dark);
+        }
+
+        .availability-divider {
+            border: none;
+            border-top: 1px solid var(--slate-200);
+            margin: 18px 0;
+        }
+
+        .availability-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .availability-item {
+            border: 1px solid var(--slate-200);
+            border-radius: 12px;
+            padding: 14px;
+            background: #fbfdfe;
+        }
+
+        .edit-availability-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .slot-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .btn-update {
+            flex: 1;
+            background: var(--brand-soft);
+            color: var(--brand-dark);
+            border: 1px solid #99f6e4;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-update:hover {
+            background: var(--brand);
+            color: #ffffff;
+        }
+
+        .btn-delete {
+            width: 100%;
+            background: #ffffff;
+            color: var(--danger-text);
+            border: 1px solid #fecaca;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+
+        .btn-delete:hover {
+            background: var(--danger-bg);
+        }
+
+        .empty,
+        .availability-empty {
+            text-align: center;
+            padding: 26px 16px;
+            background: var(--bg);
+            border: 1px dashed #cbd5e1;
+            border-radius: 12px;
+            color: var(--slate-500);
+            font-size: 13.5px;
+        }
+
+/* Workspace layout */
+.workspace {
+    display: block;
+}
+
+/* Profile and Availability side by side */
+.profile-availability-wrapper {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    align-items: start;
+    margin-top: 24px;
+}
+
+.profile-availability-wrapper > .panel {
+    width: 100%;
+    min-width: 0;
+    padding: 24px;
+}
+
+/* Profile edit form */
+.section-subtitle {
+    margin: 24px 0 16px;
+    color: var(--slate-900);
+    font-size: 16px;
+}
+
+.profile-edit-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+.profile-edit-form .form-group {
+    min-width: 0;
+}
+
+.profile-edit-form input {
+    width: 100%;
+    min-width: 0;
+    padding: 11px;
+    border: 1px solid var(--slate-200);
+    border-radius: 9px;
+    background: #fff;
+}
+
+.profile-edit-form .btn-primary {
+    grid-column: 1 / -1;
+}
+
+/* Availability */
+#availability .add-form {
+    margin-bottom: 16px;
+}
+
+#availability .availability-item {
+    margin-bottom: 12px;
+}
+
+#availability .edit-availability-form {
+    grid-template-columns: 1fr 1fr;
+}
+
+#availability .btn-delete {
+    margin-top: 10px;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+    .profile-availability-wrapper {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 550px) {
+    .profile-edit-form {
+        grid-template-columns: 1fr;
+    }
+
+    .profile-edit-form .btn-primary {
+        grid-column: auto;
+    }
+}
+
+        @media (max-width: 1024px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
             }
-            .sidebar {
-                width: 100%;
-                height: auto;
-                position: static;
-                padding: 18px 20px;
-            }
-            .nav-links {
-                flex-direction: row;
-                flex-wrap: wrap;
-            }
-            .sidebar-footer {
-                display: none;
-            }
-            .bottom-grid {
+            .workspace {
                 grid-template-columns: 1fr;
             }
         }
 
-        @media (max-width: 600px) {
+        @media (max-width: 720px) {
             .topbar {
                 flex-direction: column;
                 align-items: stretch;
-                padding: 14px 18px;
             }
-            .search-box {
-                width: 100%;
+            .topbar-left {
+                justify-content: space-between;
+                flex-wrap: wrap;
+                gap: 10px;
             }
-            .container {
-                padding: 20px 18px;
+            .nav-links {
+                flex-wrap: wrap;
             }
-            .welcome {
-                flex-direction: column;
-                align-items: flex-start;
-                padding: 22px;
+            .topbar-right {
+                justify-content: space-between;
+            }
+            .stats-grid {
+                grid-template-columns: 1fr;
             }
             .appointment-item {
                 flex-direction: column;
             }
             .appointment-actions {
                 align-items: flex-start;
+                flex-direction: row;
+            }
+            .form-grid,
+            .edit-availability-form {
+                grid-template-columns: 1fr;
             }
         }
     </style>
 </head>
 <body>
 
-    <aside class="sidebar">
-        <div>
-            <div class="brand">
-                <div class="brand-logo">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 5v14M5 12h14"/>
-                    </svg>
+    <header class="topbar">
+        <div class="topbar-left">
+            <a href="{% url 'doctor-dashboard' %}" class="brand">
+                <div class="brand-badge">+</div>
+                <div class="brand-name">
+                    <strong>MediSlot</strong>
+                    <span>Doctor Workspace</span>
                 </div>
-                <div>
-                    <h2>MediSlot</h2>
-                    <span>Doctor Portal</span>
-                </div>
-            </div>
+            </a>
 
             <ul class="nav-links">
                 <li><a href="{% url 'doctor-dashboard' %}" class="active">Dashboard</a></li>
                 <li><a href="#appointments">My Appointments</a></li>
                 <li><a href="#availability">My Availability</a></li>
                 <li><a href="#profile">My Profile</a></li>
-                <li><a href="{% url 'login' %}">Switch Account</a></li>
+                 <li>
+    <a href="{% url 'chat-list' %}">
+        Messages
+
+        {% if unread_messages_count > 0 %}
+            <span style="background:#ef4444; color:white; padding:3px 8px; border-radius:20px; font-size:11px; margin-left:8px;">
+                {{ unread_messages_count }}
+            </span>
+        {% endif %}
+    </a>
+</li>
             </ul>
         </div>
 
-        <div class="sidebar-footer">
-            <strong>Consultation Desk</strong>
-            <p>Review incoming patient slots and keep your schedule up to date.</p>
-        </div>
-    </aside>
-
-    <div class="main">
-        <header class="topbar">
-            <div class="search-box">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2">
-                    <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
-                </svg>
-                <input type="text" id="appointmentSearch" placeholder="Filter appointments by patient or status...">
-            </div>
-
-            <div class="user-pill">
+        <div class="topbar-right">
+            <div class="user-chip">
                 <div class="avatar">{{ request.user.username|slice:":1"|upper }}</div>
-                <div class="user-meta">
-                    <strong>Dr. {{ request.user.username }}</strong>
-                    <span>{{ request.user.get_role_display }}</span>
+                <span>Dr. {{ request.user.username }}</span>
+            </div>
+            <a href="{% url 'login' %}" class="switch-link">Switch Account</a>
+        </div>
+    </header>
+
+    <main class="container">
+
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <div class="alert {% if message.tags == 'error' %}alert-error{% else %}alert-success{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <section class="hero">
+            <div>
+                <h1>Welcome, Dr. {{ request.user.username }}!</h1>
+                <p>Manage patient appointments, review consultation requests, and maintain your weekly schedule.</p>
+            </div>
+            <div class="hero-pills">
+                <span class="hero-pill">
+                    {% if doctor %}{{ doctor.specialization }}{% else %}Doctor Portal{% endif %}
+                </span>
+                {% if doctor %}
+                    <span class="hero-pill">{{ doctor.hospital }}</span>
+                {% endif %}
+            </div>
+        </section>
+
+        <section class="stats-grid">
+            <div class="stat-card">
+                <div>
+                    <span>Total Appointments</span>
+                    <strong>{{ total_appointments|default:"0" }}</strong>
+                </div>
+                <div class="stat-icon icon-total">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>
+                    </svg>
                 </div>
             </div>
-        </header>
 
-        <main class="container">
-            {% if messages %}
-                <div class="messages">
-                    {% for message in messages %}
-                        <div class="alert {% if message.tags == 'error' %}alert-error{% else %}alert-success{% endif %}">
-                            {{ message }}
+            <div class="stat-card">
+                <div>
+                    <span>Pending</span>
+                    <strong>{{ pending_count|default:"0" }}</strong>
+                </div>
+                <div class="stat-icon icon-pending">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div>
+                    <span>Confirmed</span>
+                    <strong>{{ confirmed_count|default:"0" }}</strong>
+                </div>
+                <div class="stat-icon icon-confirmed">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div>
+                    <span>Completed</span>
+                    <strong>{{ completed_count|default:"0" }}</strong>
+                </div>
+                <div class="stat-icon icon-completed">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 12l2 2 4-4"/><rect x="3" y="3" width="18" height="18" rx="2"/>
+                    </svg>
+                </div>
+            </div>
+        </section>
+
+       
+<section class="workspace">
+
+    <!-- Recent Appointments -->
+    <div class="panel" id="appointments">
+
+        <div class="panel-header">
+            <h2>Recent Appointments</h2>
+            <span class="badge badge-confirmed">Schedule</span>
+        </div>
+
+        <div class="toolbar">
+            <div class="filter-tabs" id="statusFilters">
+                <button type="button" class="filter-tab active" data-status="ALL">All</button>
+                <button type="button" class="filter-tab" data-status="PENDING">Pending</button>
+                <button type="button" class="filter-tab" data-status="CONFIRMED">Confirmed</button>
+                <button type="button" class="filter-tab" data-status="COMPLETED">Completed</button>
+                <button type="button" class="filter-tab" data-status="CANCELLED">Cancelled</button>
+            </div>
+
+            <input
+                type="text"
+                id="appointmentSearch"
+                class="search-input"
+                placeholder="Search patient or reason..."
+            >
+        </div>
+
+        {% if appointments %}
+
+            <div class="appointment-list" id="appointmentList">
+
+                {% for appt in appointments %}
+
+                    <div class="appointment-item" data-status="{{ appt.status }}">
+
+                        <div class="appt-left">
+                            <div class="patient-avatar">
+                                {{ appt.patient.username|slice:":1"|upper }}
+                            </div>
+
+                            <div class="appointment-info">
+                                <strong>Patient: {{ appt.patient.username }}</strong>
+
+                                <span>
+                                    Date: {{ appt.appointment_date }}
+                                    | Time: {{ appt.appointment_time }}
+                                </span>
+
+                                <span>
+                                    Reason: {{ appt.reason|default:"General Consultation" }}
+                                </span>
+                            </div>
                         </div>
-                    {% endfor %}
+
+                        <div class="appointment-actions">
+
+                            {% if appt.status == 'CONFIRMED' %}
+                                <span class="badge badge-confirmed">Confirmed</span>
+                            {% elif appt.status == 'PENDING' %}
+                                <span class="badge badge-pending">Pending</span>
+                            {% elif appt.status == 'COMPLETED' %}
+                                <span class="badge badge-completed">Completed</span>
+                            {% elif appt.status == 'CANCELLED' %}
+                                <span class="badge badge-cancelled">Cancelled</span>
+                            {% endif %}
+
+                            {% if appt.status == 'PENDING' %}
+                                <form method="POST" action="{% url 'doctor-update-appointment' appt.id %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="status" value="CONFIRMED">
+                                    <button type="submit" class="btn-primary">Confirm</button>
+                                </form>
+                            {% endif %}
+
+                            {% if appt.status == 'CONFIRMED' %}
+                                <form method="POST" action="{% url 'doctor-update-appointment' appt.id %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="status" value="COMPLETED">
+                                    <button type="submit" class="btn-primary">Complete</button>
+                                </form>
+                            {% endif %}
+
+                            {% if appt.status == 'PENDING' or appt.status == 'CONFIRMED' %}
+                                <form method="POST" action="{% url 'doctor-update-appointment' appt.id %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="status" value="CANCELLED">
+                                    <button
+                                        type="submit"
+                                        class="btn-cancel"
+                                        onclick="return confirm('Are you sure you want to cancel this appointment?')"
+                                    >
+                                        Cancel
+                                    </button>
+                                </form>
+                            {% endif %}
+
+                        </div>
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="empty">
+                Your appointment details will appear here once patients book slots with you.
+            </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- PROFILE AND AVAILABILITY SIDE BY SIDE -->
+    <div class="profile-availability-wrapper">
+
+        <!-- EDIT DOCTOR PROFILE -->
+        <div class="panel" id="profile">
+
+            <div class="panel-header">
+                <h2>My Profile</h2>
+            </div>
+
+            <div class="profile-row">
+                <span>Username</span>
+                <strong>{{ request.user.username }}</strong>
+            </div>
+
+            <div class="profile-row">
+                <span>Email</span>
+                <strong>{{ request.user.email|default:"Not provided" }}</strong>
+            </div>
+
+            {% if doctor %}
+                <div class="profile-row">
+                    <span>Specialization</span>
+                    <strong>{{ doctor.specialization }}</strong>
+                </div>
+
+                <div class="profile-row">
+                    <span>Hospital</span>
+                    <strong>{{ doctor.hospital }}</strong>
+                </div>
+
+                <div class="profile-row">
+                    <span>Fee</span>
+                    <strong>₹{{ doctor.consultation_fee }}</strong>
                 </div>
             {% endif %}
 
-            <section class="welcome">
-                <div>
-                    <h1>Welcome, Dr. {{ request.user.username }}!</h1>
-                    <p>Manage your appointments, monitor daily consultations, and review patient requests.</p>
-                </div>
-                <span class="welcome-badge">
-                    {% if doctor %}
-                        {{ doctor.specialization }}
-                    {% else %}
-                        Doctor Portal
-                    {% endif %}
-                </span>
-            </section>
+            <h3 class="section-subtitle">Edit Doctor Profile</h3>
 
-            <section class="stats">
-                <div class="card">
-                    <div class="stat-icon">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>
-                        </svg>
-                    </div>
-                    <div>
-                        <h3>Total Appointments</h3>
-                        <p>{{ total_appointments|default:"0" }}</p>
-                    </div>
+            <form method="POST"
+                  action="{% url 'edit-doctor-profile' %}"
+                  class="profile-edit-form">
+
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label>Specialization</label>
+                    <input type="text" name="specialization"
+                           value="{{ doctor.specialization }}" required>
                 </div>
 
-                <div class="card">
-                    <div class="stat-icon">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
-                        </svg>
-                    </div>
-                    <div>
-                        <h3>Pending</h3>
-                        <p>{{ pending_count|default:"0" }}</p>
-                    </div>
+                <div class="form-group">
+                    <label>Qualification</label>
+                    <input type="text" name="qualification"
+                           value="{{ doctor.qualification }}" required>
                 </div>
 
-                <div class="card">
-                    <div class="stat-icon">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/>
-                        </svg>
-                    </div>
-                    <div>
-                        <h3>Confirmed</h3>
-                        <p>{{ confirmed_count|default:"0" }}</p>
-                    </div>
+                <div class="form-group">
+                    <label>Experience (Years)</label>
+                    <input type="number" name="experience"
+                           value="{{ doctor.experience }}" min="0" required>
                 </div>
 
-                <div class="card">
-                    <div class="stat-icon">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M9 12l2 2 4-4"/><rect x="3" y="3" width="18" height="18" rx="2"/>
-                        </svg>
-                    </div>
-                    <div>
-                        <h3>Completed</h3>
-                        <p>{{ completed_count|default:"0" }}</p>
-                    </div>
+                <div class="form-group">
+                    <label>Hospital</label>
+                    <input type="text" name="hospital"
+                           value="{{ doctor.hospital }}" required>
                 </div>
-            </section>
 
-            <section class="bottom-grid">
-                <div class="panel" id="appointments">
-                    <div class="panel-header">
-                        <h2>Recent Appointments</h2>
-                        <span class="badge badge-confirmed">Schedule</span>
-                    </div>
+                <div class="form-group">
+                    <label>Consultation Fee</label>
+                    <input type="number" name="consultation_fee"
+                           value="{{ doctor.consultation_fee }}"
+                           min="0" step="0.01" required>
+                </div>
 
-                    {% if appointments %}
-                        <div id="appointmentList">
-                            {% for appt in appointments %}
-                                <div class="appointment-item">
-                                    <div class="appointment-info">
-                                        <strong>Patient: {{ appt.patient.username }}</strong>
-                                        <span>Date: {{ appt.appointment_date }} | Time: {{ appt.appointment_time }}</span>
-                                        <span>Reason: {{ appt.reason|default:"General Consultation" }}</span>
-                                    </div>
+                <button type="submit" class="btn-primary">
+                    Update Profile
+                </button>
 
-                                    <div class="appointment-actions">
-                                        {% if appt.status == 'CONFIRMED' %}
-                                            <span class="badge badge-confirmed">Confirmed</span>
-                                        {% elif appt.status == 'PENDING' %}
-                                            <span class="badge badge-pending">Pending</span>
-                                        {% elif appt.status == 'COMPLETED' %}
-                                            <span class="badge badge-completed">Completed</span>
-                                        {% elif appt.status == 'CANCELLED' %}
-                                            <span class="badge badge-cancelled">Cancelled</span>
-                                        {% else %}
-                                            <span class="badge">{{ appt.get_status_display }}</span>
-                                        {% endif %}
+            </form>
 
-                                        {% if appt.status == 'PENDING' or appt.status == 'CONFIRMED' %}
-                                            <form method="POST" action="{% url 'cancel-appointment' appt.id %}">
-                                                {% csrf_token %}
-                                                <button type="submit" class="btn-cancel">Cancel</button>
-                                            </form>
-                                        {% endif %}
-                                    </div>
-                                </div>
+        </div>
+
+
+        <!-- MY AVAILABILITY -->
+        <div class="panel" id="availability">
+
+            <div class="panel-header">
+                <h2>My Availability</h2>
+            </div>
+
+            <!-- Add Availability -->
+            <form method="POST"
+                  action="{% url 'add-availability' %}"
+                  class="add-form">
+
+                {% csrf_token %}
+
+                <div class="form-grid">
+
+                    <div class="form-group full">
+                        <label>Select Day</label>
+
+                        <select name="day" required>
+                            <option value="">Choose Day</option>
+
+                            {% for value, label in availability_days %}
+                                <option value="{{ value }}">{{ label }}</option>
                             {% endfor %}
-                        </div>
-                    {% else %}
-                        <div class="empty">
-                            Your appointment details will appear here once patients book slots with you.
-                        </div>
-                    {% endif %}
-                </div>
-
-                <div style="display: flex; flex-direction: column; gap: 20px;">
-                    <div class="panel" id="profile">
-                        <div class="panel-header">
-                            <h2>My Profile</h2>
-                        </div>
-                        <div class="profile-row">
-                            <span>Username</span>
-                            <strong>{{ request.user.username }}</strong>
-                        </div>
-                        <div class="profile-row">
-                            <span>Email</span>
-                            <strong>{{ request.user.email|default:"Not provided" }}</strong>
-                        </div>
-                        {% if doctor %}
-                            <div class="profile-row">
-                                <span>Specialization</span>
-                                <strong>{{ doctor.specialization }}</strong>
-                            </div>
-                            <div class="profile-row">
-                                <span>Hospital</span>
-                                <strong>{{ doctor.hospital }}</strong>
-                            </div>
-                            <div class="profile-row">
-                                <span>Fee</span>
-                                <strong>₹{{ doctor.consultation_fee }}</strong>
-                            </div>
-                        {% endif %}
+                        </select>
                     </div>
 
-                    <div class="panel" id="availability">
-                        <div class="panel-header">
-                            <h2>My Availability</h2>
-                        </div>
-                        {% if availabilities %}
-                            {% for slot in availabilities %}
-                                <div class="profile-row">
-                                    <span>{{ slot.get_day_display }}</span>
-                                    <strong>{{ slot.start_time }} - {{ slot.end_time }}</strong>
+                    <div class="form-group">
+                        <label>Start Time</label>
+                        <input type="time" name="start_time" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>End Time</label>
+                        <input type="time" name="end_time" required>
+                    </div>
+
+                </div>
+
+                <button type="submit" class="btn-primary">
+                    + Add Availability
+                </button>
+
+            </form>
+
+            <hr class="availability-divider">
+
+            <!-- Existing Availability -->
+            {% if availabilities %}
+
+                <div class="availability-list">
+
+                    {% for slot in availabilities %}
+
+                        <div class="availability-item">
+
+                            <form method="POST"
+                                  action="{% url 'edit-availability' slot.id %}"
+                                  class="edit-availability-form">
+
+                                {% csrf_token %}
+
+                                <div class="form-group full">
+                                    <label>Day</label>
+
+                                    <select name="day" required>
+                                        {% for value, label in availability_days %}
+                                            <option value="{{ value }}"
+                                                {% if slot.day == value %}selected{% endif %}>
+                                                {{ label }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
                                 </div>
-                            {% endfor %}
-                        {% else %}
-                            <p style="color: #64748b; font-size: 13.5px;">No availability slots configured yet.</p>
-                        {% endif %}
-                    </div>
+
+                                <div class="form-group">
+                                    <label>Start Time</label>
+                                    <input type="time" name="start_time"
+                                           value="{{ slot.start_time|time:'H:i' }}" required>
+                                </div>
+
+                                <div class="form-group">
+                                    <label>End Time</label>
+                                    <input type="time" name="end_time"
+                                           value="{{ slot.end_time|time:'H:i' }}" required>
+                                </div>
+
+                                <div class="form-group full">
+                                    <button type="submit" class="btn-update">
+                                        Update Slot
+                                    </button>
+                                </div>
+
+                            </form>
+
+                            <form method="POST"
+                                  action="{% url 'delete-availability' slot.id %}"
+                                  onsubmit="return confirm('Are you sure you want to delete this availability?');">
+
+                                {% csrf_token %}
+
+                                <button type="submit" class="btn-delete">
+                                    Delete Slot
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    {% endfor %}
+
                 </div>
-            </section>
-        </main>
+
+            {% else %}
+
+                <p class="availability-empty">
+                    No availability slots configured yet.
+                </p>
+
+            {% endif %}
+
+        </div>
+
     </div>
+
+</section>
+
+
+    </main>
 
     <script>
         const searchInput = document.getElementById('appointmentSearch');
+        const filterTabs = document.querySelectorAll('#statusFilters .filter-tab');
         const items = document.querySelectorAll('#appointmentList .appointment-item');
+        let currentStatus = 'ALL';
 
-        if (searchInput) {
-            searchInput.addEventListener('input', function () {
-                const q = this.value.trim().toLowerCase();
-                items.forEach(item => {
-                    item.style.display = item.textContent.toLowerCase().includes(q) ? 'flex' : 'none';
-                });
+        function filterAppointments() {
+            const q = searchInput ? searchInput.value.trim().toLowerCase() : '';
+            items.forEach(item => {
+                const statusMatch = currentStatus === 'ALL' || item.dataset.status === currentStatus;
+                const textMatch = item.textContent.toLowerCase().includes(q);
+                item.style.display = (statusMatch && textMatch) ? 'flex' : 'none';
             });
         }
+
+        if (searchInput) {
+            searchInput.addEventListener('input', filterAppointments);
+        }
+
+        filterTabs.forEach(tab => {
+            tab.addEventListener('click', function () {
+                filterTabs.forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                currentStatus = this.dataset.status;
+                filterAppointments();
+            });
+        });
+
+        document.querySelectorAll('.nav-links a[href^="#"]').forEach(link => {
+            link.addEventListener('click', function (event) {
+                event.preventDefault();
+                const targetId = this.getAttribute('href');
+                const target = document.querySelector(targetId);
+
+                if (target) {
+                    history.replaceState(null, '', targetId);
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        window.addEventListener('load', function () {
+            if (window.location.hash) {
+                const target = document.querySelector(window.location.hash);
+                if (target) {
+                    setTimeout(function () {
+                        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }, 200);
+                }
+            }
+        });
     </script>
 
 </body>

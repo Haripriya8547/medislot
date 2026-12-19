@@ -1,24 +1,19 @@
 
 from rest_framework import generics, permissions
 from rest_framework.exceptions import PermissionDenied
-
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.views import View
 from django.contrib import messages
 from django.utils import timezone
 from django.http import HttpResponseForbidden
-
 from datetime import date, time
-
 from .models import Appointment
 from .serializers import AppointmentSerializer
 from doctors.models import Doctor, DoctorAvailability
+from django.shortcuts import get_object_or_404, redirect
 
 
-# =====================================
-# APPOINTMENT API LIST AND CREATE
-# =====================================
 
 class AppointmentListCreateView(generics.ListCreateAPIView):
 
@@ -62,9 +57,7 @@ class AppointmentListCreateView(generics.ListCreateAPIView):
         serializer.save(patient=self.request.user)
 
 
-# =====================================
-# APPOINTMENT API DETAIL
-# =====================================
+
 
 class AppointmentDetailView(generics.RetrieveUpdateDestroyAPIView):
 
@@ -112,9 +105,7 @@ class AppointmentDetailView(generics.RetrieveUpdateDestroyAPIView):
         return super().destroy(request, *args, **kwargs)
 
 
-# =====================================
-# BOOK APPOINTMENT PAGE
-# =====================================
+
 
 class BookAppointmentPageView(LoginRequiredMixin, View):
 
@@ -252,12 +243,11 @@ class CancelAppointmentView(LoginRequiredMixin, View):
 
         user = request.user
 
-        # Patient can cancel own appointment
         if user.role == 'PATIENT':
 
             allowed = appointment.patient_id == user.id
 
-        # Doctor can cancel appointments assigned to them
+    
         elif user.role == 'DOCTOR':
 
             allowed = appointment.doctor.user_id == user.id
@@ -295,5 +285,54 @@ class CancelAppointmentView(LoginRequiredMixin, View):
         if user.role == 'PATIENT':
 
             return redirect('patient-dashboard')
+
+        return redirect('doctor-dashboard')
+
+class DoctorAppointmentStatusView(LoginRequiredMixin, View):
+
+    login_url = 'login'
+
+    def post(self, request, appointment_id):
+
+        if request.user.role != 'DOCTOR':
+            return redirect('login')
+
+        doctor = get_object_or_404(
+            Doctor,
+            user=request.user
+        )
+
+        appointment = get_object_or_404(
+            Appointment,
+            id=appointment_id,
+            doctor=doctor
+        )
+
+        new_status = request.POST.get('status')
+
+        allowed_statuses = [
+            'CONFIRMED',
+            'CANCELLED',
+            'COMPLETED'
+        ]
+
+        if new_status not in allowed_statuses:
+            messages.error(request, "Invalid appointment status.")
+            return redirect('doctor-dashboard')
+
+        if appointment.status != 'PENDING' and not (
+            appointment.status == 'CONFIRMED'
+            and new_status == 'COMPLETED'
+        ):
+            messages.error(request, "This appointment cannot be updated.")
+            return redirect('doctor-dashboard')
+
+        appointment.status = new_status
+        appointment.save()
+
+        messages.success(
+            request,
+            f"Appointment {new_status.lower()} successfully!"
+        )
 
         return redirect('doctor-dashboard')
