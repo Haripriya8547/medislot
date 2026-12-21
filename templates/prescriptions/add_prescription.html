@@ -1,0 +1,76 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediSlot | Add Prescription</title>
+
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/prescription.css' %}">
+</head>
+
+<body>
+
+<div class="prescription-container">
+
+    <div class="page-header">
+        <h1>Add Prescription</h1>
+        <p>Enter the patient's diagnosis and prescribed medicines.</p>
+    </div>
+
+    <div class="patient-card">
+        <h3>Patient Details</h3>
+
+        <p><strong>Patient:</strong> {{ appointment.patient.username }}</p>
+        <p><strong>Appointment Date:</strong> {{ appointment.appointment_date }}</p>
+        <p><strong>Appointment Time:</strong> {{ appointment.appointment_time }}</p>
+    </div>
+
+    <div class="form-card">
+
+        {% if messages %}
+            {% for message in messages %}
+                <p class="message">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="{{ form.diagnosis.id_for_label }}">Diagnosis</label>
+                {{ form.diagnosis }}
+                {{ form.diagnosis.errors }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.medicines.id_for_label }}">Medicines</label>
+                {{ form.medicines }}
+                {{ form.medicines.errors }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.instructions.id_for_label }}">Instructions</label>
+                {{ form.instructions }}
+                {{ form.instructions.errors }}
+            </div>
+
+            <div class="button-group">
+                <button type="submit" class="submit-btn">
+                    Save Prescription
+                </button>
+
+                <a href="{% url 'doctor-dashboard' %}" class="cancel-btn">
+                    Cancel
+                </a>
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+</body>
+</html>

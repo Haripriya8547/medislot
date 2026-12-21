@@ -1,0 +1,672 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediSlot | Consultation Chat</title>
+
+    <style>
+        :root {
+            --brand: #0d9488;
+            --brand-dark: #0f766e;
+            --brand-soft: #ccfbf1;
+            --navy: #0f172a;
+            --text: #334155;
+            --muted: #64748b;
+            --bg: #eef3f6;
+            --surface: #ffffff;
+            --border: #e2e8f0;
+            --success-bg: #dcfce7;
+            --success-text: #166534;
+            --warn-bg: #fef3c7;
+            --warn-text: #92400e;
+            --info-bg: #dbeafe;
+            --info-text: #1e40af;
+            --danger-bg: #fee2e2;
+            --danger-text: #991b1b;
+            --shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Top Navigation */
+        .topbar {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 13px 4%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--navy);
+        }
+
+        .brand-mark {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #0d9488, #0f172a);
+            color: #ffffff;
+            display: grid;
+            place-items: center;
+            font-weight: 800;
+            font-size: 18px;
+        }
+
+        .brand strong {
+            font-size: 17px;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-btn {
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--navy);
+            padding: 8px 14px;
+            border-radius: 9px;
+            border: 1px solid var(--border);
+            background: var(--bg);
+            transition: background 0.15s;
+        }
+
+        .nav-btn:hover {
+            background: #e2e8f0;
+        }
+
+        /* Split Workspace */
+        .workspace {
+            flex: 1;
+            width: 100%;
+            max-width: 1180px;
+            margin: 22px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 20px;
+            align-items: stretch;
+        }
+
+        /* Chat Pane */
+        .chat-pane {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            height: calc(100vh - 116px);
+            min-height: 540px;
+        }
+
+        .chat-header {
+            padding: 16px 22px;
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .peer-group {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .peer-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--brand), var(--navy));
+            color: #ffffff;
+            font-size: 17px;
+            font-weight: 700;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+        }
+
+        .peer-meta h2 {
+            font-size: 17px;
+            color: var(--navy);
+            margin-bottom: 2px;
+        }
+
+        .peer-meta span {
+            font-size: 12.5px;
+            color: var(--muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #10b981;
+            display: inline-block;
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            background: var(--border);
+            color: var(--navy);
+        }
+
+        .status-PENDING { background: var(--warn-bg); color: var(--warn-text); }
+        .status-CONFIRMED { background: var(--success-bg); color: var(--success-text); }
+        .status-COMPLETED { background: var(--info-bg); color: var(--info-text); }
+        .status-CANCELLED { background: var(--danger-bg); color: var(--danger-text); }
+
+        .alert-error {
+            background: var(--danger-bg);
+            color: var(--danger-text);
+            padding: 10px 20px;
+            font-size: 13px;
+            font-weight: 600;
+            border-bottom: 1px solid #fecaca;
+        }
+
+        /* Message Canvas */
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 22px;
+            background-color: #f8fafc;
+            background-image: radial-gradient(#cbd5e1 0.75px, transparent 0.75px);
+            background-size: 18px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .msg-row {
+            display: flex;
+            flex-direction: column;
+            max-width: 74%;
+        }
+
+        .msg-row.sent {
+            align-self: flex-end;
+            align-items: flex-end;
+        }
+
+        .msg-row.received {
+            align-self: flex-start;
+            align-items: flex-start;
+        }
+
+        .msg-sender {
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--muted);
+            margin-bottom: 4px;
+            padding: 0 4px;
+        }
+
+        .msg-bubble {
+            padding: 12px 16px;
+            border-radius: 16px;
+            font-size: 14.5px;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
+        }
+
+        .sent .msg-bubble {
+            background: var(--navy);
+            color: #ffffff;
+            border-bottom-right-radius: 4px;
+        }
+
+        .received .msg-bubble {
+            background: #ffffff;
+            color: var(--navy);
+            border: 1px solid var(--border);
+            border-bottom-left-radius: 4px;
+        }
+
+        .msg-foot {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 4px;
+            padding: 0 4px;
+        }
+
+        .read-mark {
+            color: var(--brand);
+            font-weight: 700;
+        }
+
+        .empty-thread {
+            margin: auto;
+            background: #ffffff;
+            border: 1px dashed #cbd5e1;
+            border-radius: 16px;
+            padding: 28px 24px;
+            text-align: center;
+            max-width: 340px;
+            color: var(--muted);
+        }
+
+        .empty-thread strong {
+            display: block;
+            color: var(--navy);
+            margin-bottom: 5px;
+            font-size: 15px;
+        }
+
+        /* Quick Reply Chips + Form */
+        .composer-area {
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            padding: 12px 18px 14px;
+        }
+
+        .quick-replies {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+
+        .quick-chip {
+            border: 1px solid var(--border);
+            background: var(--bg);
+            color: var(--text);
+            padding: 5px 11px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .quick-chip:hover {
+            background: var(--brand-soft);
+            border-color: #99f6e4;
+            color: var(--brand-dark);
+        }
+
+        .chat-form {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .chat-form input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: var(--bg);
+            font-size: 14px;
+            color: var(--navy);
+            outline: none;
+            transition: border-color 0.15s, background 0.15s;
+        }
+
+        .chat-form input:focus {
+            border-color: var(--brand);
+            background: #ffffff;
+        }
+
+        .send-btn {
+            background: var(--brand);
+            color: #ffffff;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: background 0.15s, transform 0.15s;
+        }
+
+        .send-btn:hover {
+            background: var(--brand-dark);
+            transform: translateY(-1px);
+        }
+
+        .closed-notice {
+            text-align: center;
+            padding: 15px 20px;
+            background: #f8fafc;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 13.5px;
+        }
+
+        /* Context Sidebar */
+        .info-pane {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .info-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .info-card h3 {
+            font-size: 15.5px;
+            color: var(--navy);
+            margin-bottom: 14px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 9px 0;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 13.5px;
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .detail-row span {
+            color: var(--muted);
+        }
+
+        .detail-row strong {
+            color: var(--navy);
+            text-align: right;
+        }
+
+        .reason-box {
+            margin-top: 12px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 11px 12px;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .reason-box span {
+            display: block;
+            font-size: 11.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 4px;
+        }
+
+        .guideline-card {
+            background: linear-gradient(135deg, #0f172a 0%, #0f766e 100%);
+            color: #ffffff;
+            border-radius: 18px;
+            padding: 20px;
+        }
+
+        .guideline-card h4 {
+            font-size: 15px;
+            margin-bottom: 6px;
+        }
+
+        .guideline-card p {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.84);
+            line-height: 1.5;
+        }
+
+        @media (max-width: 920px) {
+            .workspace {
+                grid-template-columns: 1fr;
+                padding: 0 12px;
+                margin: 14px auto;
+            }
+            .chat-pane {
+                height: 70vh;
+                min-height: 460px;
+            }
+            .msg-row {
+                max-width: 86%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="topbar">
+        <a href="{% url 'chat-list' %}" class="brand">
+            <div class="brand-mark">+</div>
+            <strong>MediSlot Consultation</strong>
+        </a>
+
+        <div class="nav-actions">
+            <a href="{% url 'chat-list' %}" class="nav-btn">← Messages</a>
+            {% if request.user.role == 'PATIENT' %}
+                <a href="{% url 'patient-dashboard' %}" class="nav-btn">Dashboard</a>
+            {% else %}
+                <a href="{% url 'doctor-dashboard' %}" class="nav-btn">Dashboard</a>
+            {% endif %}
+        </div>
+    </header>
+
+    <main class="workspace">
+
+        <!-- Chat Thread -->
+        <section class="chat-pane">
+            <div class="chat-header">
+                <div class="peer-group">
+                    <div class="peer-avatar">
+                        {% if request.user.role == 'PATIENT' %}
+                            {{ appointment.doctor.user.username|slice:":1"|upper }}
+                        {% else %}
+                            {{ appointment.patient.username|slice:":1"|upper }}
+                        {% endif %}
+                    </div>
+                    <div class="peer-meta">
+                        {% if request.user.role == 'PATIENT' %}
+                            <h2>Dr. {{ appointment.doctor.user.username }}</h2>
+                            <span>
+                                {% if appointment.status == 'PENDING' or appointment.status == 'CONFIRMED' %}
+                                    <i class="live-dot"></i>
+                                {% endif %}
+                                {{ appointment.doctor.specialization }}
+                            </span>
+                        {% else %}
+                            <h2>{{ appointment.patient.username }}</h2>
+                            <span>
+                                {% if appointment.status == 'PENDING' or appointment.status == 'CONFIRMED' %}
+                                    <i class="live-dot"></i>
+                                {% endif %}
+                                Patient Consultation
+                            </span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <span class="status-badge status-{{ appointment.status }}">
+                    {{ appointment.get_status_display }}
+                </span>
+            </div>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert-error">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+
+            <div class="messages" id="messages">
+                {% for msg in chat_messages %}
+                    <div class="msg-row {% if msg.sender == request.user %}sent{% else %}received{% endif %}">
+                        <span class="msg-sender">
+                            {% if msg.sender == request.user %}You{% else %}{{ msg.sender.username }}{% endif %}
+                        </span>
+
+                        <div class="msg-bubble">{{ msg.message|linebreaksbr }}</div>
+
+                        <div class="msg-foot">
+                            <span>{{ msg.created_at|date:"d M Y, h:i A" }}</span>
+                            {% if msg.sender == request.user %}
+                                <span class="read-mark">&bull; {% if msg.is_read %}✓✓ Read{% else %}✓ Sent{% endif %}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="empty-thread">
+                        <strong>Start the Consultation</strong>
+                        <p>Send a message below to discuss appointment details or preparation instructions.</p>
+                    </div>
+                {% endfor %}
+            </div>
+
+            {% if appointment.status == 'PENDING' or appointment.status == 'CONFIRMED' %}
+                <div class="composer-area">
+                    <div class="quick-replies">
+                        {% if request.user.role == 'PATIENT' %}
+                            <button type="button" class="quick-chip" onclick="fillReply('Hello Doctor, I have a question before my visit.')">Question before visit</button>
+                            <button type="button" class="quick-chip" onclick="fillReply('Should I bring any previous reports?')">Reports needed?</button>
+                            <button type="button" class="quick-chip" onclick="fillReply('Thank you, Doctor!')">Thank you</button>
+                        {% else %}
+                            <button type="button" class="quick-chip" onclick="fillReply('Hello, please arrive 10 minutes before your slot.')">Arrival reminder</button>
+                            <button type="button" class="quick-chip" onclick="fillReply('Please share any recent test reports here.')">Request reports</button>
+                            <button type="button" class="quick-chip" onclick="fillReply('Your appointment slot is confirmed.')">Slot confirmed</button>
+                        {% endif %}
+                    </div>
+
+                    <form method="POST" class="chat-form">
+                        {% csrf_token %}
+                        <input
+                            type="text"
+                            id="messageInput"
+                            name="message"
+                            placeholder="Write a message..."
+                            required
+                            maxlength="5000"
+                            autocomplete="off"
+                            autofocus
+                        >
+                        <button type="submit" class="send-btn">
+                            <span>Send</span>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                            </svg>
+                        </button>
+                    </form>
+                </div>
+            {% else %}
+                <div class="closed-notice">
+                    This appointment is <strong>{{ appointment.get_status_display }}</strong>. Messaging is closed, but previous messages remain visible.
+                </div>
+            {% endif %}
+        </section>
+
+        <!-- Appointment Info Sidebar -->
+        <aside class="info-pane">
+            <div class="info-card">
+                <h3>Appointment Summary</h3>
+
+                <div class="detail-row">
+                    <span>Date</span>
+                    <strong>{{ appointment.appointment_date|date:"d M Y" }}</strong>
+                </div>
+                <div class="detail-row">
+                    <span>Time</span>
+                    <strong>{{ appointment.appointment_time }}</strong>
+                </div>
+                <div class="detail-row">
+                    <span>Status</span>
+                    <strong>{{ appointment.get_status_display }}</strong>
+                </div>
+
+                {% if request.user.role == 'PATIENT' %}
+                    <div class="detail-row">
+                        <span>Hospital</span>
+                        <strong>{{ appointment.doctor.hospital }}</strong>
+                    </div>
+                    <div class="detail-row">
+                        <span>Consultation Fee</span>
+                        <strong>₹{{ appointment.doctor.consultation_fee }}</strong>
+                    </div>
+                {% else %}
+                    <div class="detail-row">
+                        <span>Patient</span>
+                        <strong>{{ appointment.patient.username }}</strong>
+                    </div>
+                {% endif %}
+
+                <div class="reason-box">
+                    <span>Visit Reason</span>
+                    {{ appointment.reason|default:"General Consultation" }}
+                </div>
+            </div>
+
+            <div class="guideline-card">
+                <h4>Consultation Messaging</h4>
+                <p>Messages are tied directly to this appointment and are available while the visit is Pending or Confirmed.</p>
+            </div>
+        </aside>
+
+    </main>
+
+    <script>
+        const messagesBox = document.getElementById("messages");
+        if (messagesBox) {
+            messagesBox.scrollTop = messagesBox.scrollHeight;
+        }
+
+        function fillReply(text) {
+            const input = document.getElementById("messageInput");
+            if (input) {
+                input.value = text;
+                input.focus();
+            }
+        }
+    </script>
+
+</body>
+</html>
+```
