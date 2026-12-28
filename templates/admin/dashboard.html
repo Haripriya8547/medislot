@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediSlot | Admin Console</title>
+
+    <style>
+        :root {
+            --brand: #059669;
+            --brand-dark: #047857;
+            --brand-soft: #d1fae5;
+            --charcoal: #111827;
+            --slate: #374151;
+            --muted: #6b7280;
+            --bg: #f3f4f6;
+            --surface: #ffffff;
+            --border: #e5e7eb;
+            --warn-bg: #fef3c7;
+            --warn-text: #92400e;
+            --info-bg: #e0f2fe;
+            --info-text: #0369a1;
+            --danger-bg: #fee2e2;
+            --danger-text: #b91c1c;
+            --shadow: 0 4px 18px rgba(17, 24, 39, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--charcoal);
+            min-height: 100vh;
+        }
+
+        /* Top Dark Bar */
+        .topbar {
+            background: var(--charcoal);
+            color: #ffffff;
+            padding: 14px 4%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: #ffffff;
+        }
+
+        .brand-mark {
+            width: 36px;
+            height: 36px;
+            border-radius: 9px;
+            background: var(--brand);
+            display: grid;
+            place-items: center;
+            font-weight: 800;
+            font-size: 19px;
+        }
+
+        .brand strong {
+            font-size: 18px;
+            letter-spacing: 0.2px;
+        }
+
+        .brand span {
+            font-size: 11px;
+            color: #9ca3af;
+            margin-left: 8px;
+            padding-left: 8px;
+            border-left: 1px solid #374151;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .admin-chip {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #1f2937;
+            padding: 5px 12px 5px 5px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--brand);
+            color: #ffffff;
+            display: grid;
+            place-items: center;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .top-btn {
+            text-decoration: none;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #e5e7eb;
+            padding: 7px 13px;
+            border-radius: 8px;
+            border: 1px solid #374151;
+            transition: background 0.15s, color 0.15s;
+        }
+
+        .top-btn:hover {
+            background: #1f2937;
+            color: #ffffff;
+        }
+
+        /* Secondary Sub-Navigation Bar */
+        .subnav {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            padding: 0 4%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .tab-bar {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            border: none;
+            background: transparent;
+            color: var(--muted);
+            font-size: 13.5px;
+            font-weight: 600;
+            padding: 15px 16px;
+            border-bottom: 2px solid transparent;
+            cursor: pointer;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: color 0.15s, border-color 0.15s;
+        }
+
+        .tab-btn:hover {
+            color: var(--charcoal);
+        }
+
+        .tab-btn.active {
+            color: var(--brand-dark);
+            border-bottom-color: var(--brand);
+        }
+
+        .tab-count {
+            background: var(--bg);
+            color: var(--slate);
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .tab-btn.active .tab-count {
+            background: var(--brand-soft);
+            color: var(--brand-dark);
+        }
+
+        .global-search {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 7px 12px;
+            width: 260px;
+        }
+
+        .global-search input {
+            border: none;
+            background: transparent;
+            outline: none;
+            width: 100%;
+            font-size: 13px;
+            color: var(--charcoal);
+        }
+
+        /* Main Container */
+        .page {
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 26px 4% 48px;
+        }
+
+        /* Messages */
+        .messages {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .alert {
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 13.5px;
+            font-weight: 600;
+            background: var(--brand-soft);
+            color: var(--brand-dark);
+            border: 1px solid #a7f3d0;
+        }
+
+        .alert.error {
+            background: var(--danger-bg);
+            color: var(--danger-text);
+            border-color: #fecaca;
+        }
+
+        /* Page Header + Metric Strip */
+        .overview-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            margin-bottom: 24px;
+            overflow: hidden;
+        }
+
+        .overview-top {
+            padding: 22px 26px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .overview-top h1 {
+            font-size: 22px;
+            color: var(--charcoal);
+            margin-bottom: 3px;
+        }
+
+        .overview-top p {
+            color: var(--muted);
+            font-size: 13.5px;
+        }
+
+        .admin-link {
+            text-decoration: none;
+            background: var(--brand);
+            color: #ffffff;
+            padding: 9px 16px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 600;
+            transition: background 0.15s;
+        }
+
+        .admin-link:hover {
+            background: var(--brand-dark);
+        }
+
+        .metric-strip {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+        }
+
+        .metric-cell {
+            padding: 20px 26px;
+            border-right: 1px solid var(--border);
+        }
+
+        .metric-cell:last-child {
+            border-right: none;
+        }
+
+        .metric-cell span {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        .metric-value {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+        }
+
+        .metric-value strong {
+            font-size: 28px;
+            color: var(--charcoal);
+        }
+
+        .metric-tag {
+            font-size: 11.5px;
+            font-weight: 600;
+            padding: 3px 8px;
+            border-radius: 999px;
+        }
+
+        .tag-warn { background: var(--warn-bg); color: var(--warn-text); }
+        .tag-info { background: var(--info-bg); color: var(--info-text); }
+        .tag-brand { background: var(--brand-soft); color: var(--brand-dark); }
+
+        /* Panels */
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            margin-bottom: 22px;
+            overflow: hidden;
+        }
+
+        .panel-head {
+            padding: 18px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .panel-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .panel-title h2 {
+            font-size: 17px;
+            color: var(--charcoal);
+        }
+
+        .local-search {
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            font-size: 13px;
+            background: var(--bg);
+            outline: none;
+            width: 230px;
+            max-width: 100%;
+        }
+
+        .local-search:focus {
+            border-color: var(--brand);
+            background: #ffffff;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 14px 24px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            font-size: 13.5px;
+            vertical-align: middle;
+        }
+
+        th {
+            font-size: 11.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.45px;
+            color: var(--muted);
+            background: #f9fafb;
+        }
+
+        tbody tr:hover {
+            background: #f9fafb;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .user-cell {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            font-weight: 600;
+            color: var(--charcoal);
+        }
+
+        .cell-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: var(--brand-soft);
+            color: var(--brand-dark);
+            display: grid;
+            place-items: center;
+            font-size: 13px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .cell-avatar.blue {
+            background: var(--info-bg);
+            color: var(--info-text);
+        }
+
+        .cell-avatar.amber {
+            background: var(--warn-bg);
+            color: var(--warn-text);
+        }
+
+        .sub-text {
+            display: block;
+            font-size: 12px;
+            color: var(--muted);
+            font-weight: 400;
+            margin-top: 2px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .badge-pending { background: var(--warn-bg); color: var(--warn-text); }
+        .badge-active { background: var(--brand-soft); color: var(--brand-dark); }
+        .badge-inactive { background: var(--danger-bg); color: var(--danger-text); }
+        .badge-info { background: var(--info-bg); color: var(--info-text); }
+
+        .approve-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: var(--brand);
+            color: #ffffff;
+            text-decoration: none;
+            padding: 7px 14px;
+            border-radius: 8px;
+            font-size: 12.5px;
+            font-weight: 600;
+            white-space: nowrap;
+            transition: background 0.15s;
+        }
+
+        .approve-btn:hover {
+            background: var(--brand-dark);
+        }
+
+        .btn-deactivate,
+        .btn-activate {
+            border: none;
+            padding: 7px 14px;
+            border-radius: 8px;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .btn-deactivate {
+            background: var(--danger-bg);
+            color: var(--danger-text);
+        }
+
+        .btn-deactivate:hover {
+            background: #fecaca;
+        }
+
+        .btn-activate {
+            background: var(--brand-soft);
+            color: var(--brand-dark);
+        }
+
+        .btn-activate:hover {
+            background: #a7f3d0;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 36px 20px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .btn-deactivate,
+.btn-activate {
+    padding: 8px 14px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.btn-deactivate {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.btn-activate {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+        @media (max-width: 960px) {
+            .metric-strip {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .metric-cell {
+                border-bottom: 1px solid var(--border);
+            }
+        }
+
+        @media (max-width: 720px) {
+            .topbar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .topbar-right {
+                justify-content: space-between;
+            }
+            .subnav {
+                flex-direction: column;
+                align-items: stretch;
+                padding-bottom: 10px;
+            }
+            .global-search {
+                width: 100%;
+            }
+            th, td {
+                padding: 12px 14px;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .metric-strip {
+                grid-template-columns: 1fr;
+            }
+            .metric-cell {
+                border-right: none;
+            }
+            .local-search {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="topbar">
+        <a href="{% url 'admin-dashboard' %}" class="brand">
+            <div class="brand-mark">+</div>
+            <div>
+                <strong>MediSlot</strong>
+                <span>Admin Console</span>
+            </div>
+        </a>
+
+        <div class="topbar-right">
+            <div class="admin-chip">
+                <div class="avatar">{{ request.user.username|slice:":1"|upper }}</div>
+                <span>{{ request.user.username }}</span>
+            </div>
+            <a href="/admin/" class="top-btn">Django Admin</a>
+            <a href="{% url 'login' %}" class="top-btn">Logout</a>
+        </div>
+    </header>
+
+    <nav class="subnav">
+        <div class="tab-bar" id="tabBar">
+            <button type="button" class="tab-btn active" data-view="ALL">All Sections</button>
+            <button type="button" class="tab-btn" data-view="doctors">
+                Pending Approvals <span class="tab-count">{{ pending_count|default:"0" }}</span>
+            </button>
+            <button type="button" class="tab-btn" data-view="patients">
+                Patients <span class="tab-count">{{ patient_count|default:"0" }}</span>
+            </button>
+            <button type="button" class="tab-btn" data-view="approved-doctors">
+                Approved Doctors <span class="tab-count">{{ doctor_count|default:"0" }}</span>
+            </button>
+        </div>
+
+        <div class="global-search">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+            </svg>
+            <input type="text" id="globalSearch" placeholder="Search across all tables...">
+        </div>
+    </nav>
+
+    <main class="page">
+
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <div class="alert {% if message.tags == 'error' %}error{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <!-- Unified Overview + Metric Strip -->
+        <section class="overview-card">
+            <div class="overview-top">
+                <div>
+                    <h1>Platform Overview</h1>
+                    <p>Welcome back, {{ request.user.username }}. Monitor registrations, doctor approvals, and account status.</p>
+                </div>
+                <a href="/admin/" class="admin-link">Open Django Admin →</a>
+            </div>
+
+            <div class="metric-strip">
+                <div class="metric-cell">
+                    <span>Pending Approvals</span>
+                    <div class="metric-value">
+                        <strong>{{ pending_count|default:"0" }}</strong>
+                        <span class="metric-tag tag-warn">Review</span>
+                    </div>
+                </div>
+
+                <div class="metric-cell">
+                    <span>Doctors Waiting</span>
+                    <div class="metric-value">
+                        <strong>{{ pending_doctors|length }}</strong>
+                        <span class="metric-tag tag-warn">Queue</span>
+                    </div>
+                </div>
+
+                <div class="metric-cell">
+                    <span>Total Patients</span>
+                    <div class="metric-value">
+                        <strong>{{ patient_count|default:"0" }}</strong>
+                        <span class="metric-tag tag-info">Registered</span>
+                    </div>
+                </div>
+
+                <div class="metric-cell">
+                    <span>Approved Doctors</span>
+                    <div class="metric-value">
+                        <strong>{{ doctor_count|default:"0" }}</strong>
+                        <span class="metric-tag tag-brand">Active</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PENDING DOCTORS -->
+        <section class="panel admin-section" id="doctors">
+            <div class="panel-head">
+                <div class="panel-title">
+                    <h2>Pending Doctor Approvals</h2>
+                    <span class="badge badge-pending">{{ pending_count|default:"0" }} Waiting</span>
+                </div>
+                <input type="text" class="local-search" data-table="pendingTable" placeholder="Filter pending doctors...">
+            </div>
+
+            {% if pending_doctors %}
+                <div class="table-wrap">
+                    <table id="pendingTable">
+                        <thead>
+                            <tr>
+                                <th>Applicant</th>
+                                <th>Email</th>
+                                <th>Joined Date</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for doctor in pending_doctors %}
+                                <tr>
+                                    <td>
+                                        <div class="user-cell">
+                                            <div class="cell-avatar amber">{{ doctor.username|slice:":1"|upper }}</div>
+                                            <span>{{ doctor.username }}</span>
+                                        </div>
+                                    </td>
+                                    <td>{{ doctor.email|default:"Not provided" }}</td>
+                                    <td>{{ doctor.date_joined|date:"d M Y" }}</td>
+                                    <td><span class="badge badge-pending">Waiting for approval</span></td>
+                                    <td>
+                                        <a href="{% url 'approve-doctor' doctor.id %}" class="approve-btn">
+                                            Review &amp; Approve →
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty">No pending doctor approvals right now.</div>
+            {% endif %}
+        </section>
+
+        <!-- REGISTERED PATIENTS -->
+        <section class="panel admin-section" id="patients">
+            <div class="panel-head">
+                <div class="panel-title">
+                    <h2>Registered Patients</h2>
+                    <span class="badge badge-info">{{ patient_count|default:"0" }} Total</span>
+                </div>
+                <input type="text" class="local-search" data-table="patientsTable" placeholder="Filter patients...">
+            </div>
+
+            {% if patients %}
+                <div class="table-wrap">
+                    <table id="patientsTable">
+                        <thead>
+                            <tr>
+                                <th>Patient</th>
+                                <th>Contact</th>
+                                <th>Joined Date</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for patient in patients %}
+                                <tr>
+                                    <td>
+                                        <div class="user-cell">
+                                            <div class="cell-avatar blue">{{ patient.username|slice:":1"|upper }}</div>
+                                            <span>{{ patient.username }}</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        {{ patient.email|default:"Not provided" }}
+                                        <span class="sub-text">{{ patient.phone|default:"No phone" }}</span>
+                                    </td>
+                                    <td>{{ patient.date_joined|date:"d M Y" }}</td>
+                                    <td>
+                                        {% if patient.is_active %}
+                                            <span class="badge badge-active">Active</span>
+                                        {% else %}
+                                            <span class="badge badge-inactive">Inactive</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if patient.is_active %}
+                                            <form method="POST" action="{% url 'patient-status-update' patient.id %}">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="action" value="deactivate">
+                                                <button type="submit"
+                                                        class="btn-deactivate"
+                                                        onclick="return confirm('Are you sure you want to deactivate this patient?')">
+                                                    Deactivate
+                                                </button>
+                                            </form>
+                                        {% else %}
+                                            <form method="POST" action="{% url 'patient-status-update' patient.id %}">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="action" value="activate">
+                                                <button type="submit"
+                                                        class="btn-activate"
+                                                        onclick="return confirm('Are you sure you want to activate this patient?')">
+                                                    Activate
+                                                </button>
+                                            </form>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty">No registered patients found.</div>
+            {% endif %}
+        </section>
+
+        <!-- APPROVED DOCTORS -->
+       
+<section class="panel admin-section" id="approved-doctors">
+    <div class="panel-head">
+        <div class="panel-title">
+            <h2>Approved Doctors</h2>
+            <span class="badge badge-active">
+                {{ doctor_count|default:"0" }} Active
+            </span>
+        </div>
+
+        <input type="text"
+               class="local-search"
+               data-table="approvedTable"
+               placeholder="Filter approved doctors...">
+    </div>
+
+    {% if doctors %}
+        <div class="table-wrap">
+            <table id="approvedTable">
+                <thead>
+                    <tr>
+                        <th>Doctor</th>
+                        <th>Specialization</th>
+                        <th>Hospital</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for doctor in doctors %}
+                        <tr>
+                            <td>
+                                <div class="user-cell">
+                                    <div class="cell-avatar">
+                                        {{ doctor.username|slice:":1"|upper }}
+                                    </div>
+                                    <div>
+                                        {{ doctor.username }}
+                                        <span class="sub-text">
+                                            {{ doctor.email|default:"Not provided" }}
+                                        </span>
+                                    </div>
+                                </div>
+                            </td>
+
+                            <td>
+                                {% if doctor.doctor_profile %}
+                                    {{ doctor.doctor_profile.specialization }}
+                                {% else %}
+                                    Not available
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if doctor.doctor_profile %}
+                                    {{ doctor.doctor_profile.hospital }}
+                                {% else %}
+                                    Not available
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if doctor.is_active %}
+                                    <span class="badge badge-active">Active</span>
+                                {% else %}
+                                    <span class="badge badge-inactive">Inactive</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <form method="POST"
+                                      action="{% url 'doctor-status-update' doctor.id %}">
+                                    {% csrf_token %}
+
+                                    {% if doctor.is_active %}
+                                        <input type="hidden" name="action" value="deactivate">
+
+                                        <button type="submit" class="btn-deactivate">
+                                            Deactivate
+                                        </button>
+                                    {% else %}
+                                        <input type="hidden" name="action" value="activate">
+
+                                        <button type="submit" class="btn-activate">
+                                            Activate
+                                        </button>
+                                    {% endif %}
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty">No approved doctors found.</div>
+    {% endif %}
+</section>
+
+
+    </main>
+
+    <script>
+        function filterTable(tableId, query) {
+            const table = document.getElementById(tableId);
+            if (!table) return;
+            const q = query.trim().toLowerCase();
+            table.querySelectorAll('tbody tr').forEach(row => {
+                row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+            });
+        }
+
+        document.querySelectorAll('.local-search').forEach(input => {
+            input.addEventListener('input', function () {
+                filterTable(this.dataset.table, this.value);
+            });
+        });
+
+        const globalSearch = document.getElementById('globalSearch');
+        if (globalSearch) {
+            globalSearch.addEventListener('input', function () {
+                const q = this.value;
+                ['pendingTable', 'patientsTable', 'approvedTable'].forEach(id => filterTable(id, q));
+            });
+        }
+
+        const tabButtons = document.querySelectorAll('#tabBar .tab-btn');
+        const sections = document.querySelectorAll('.admin-section');
+
+        tabButtons.forEach(btn => {
+            btn.addEventListener('click', function () {
+                const view = this.dataset.view;
+                tabButtons.forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+
+                sections.forEach(sec => {
+                    sec.style.display = (view === 'ALL' || sec.id === view) ? 'block' : 'none';
+                });
+            });
+        });
+    </script>
+
+</body>
+</html>
