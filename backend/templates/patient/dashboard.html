@@ -735,7 +735,9 @@
                 <li><a href="{% url 'patient-dashboard' %}" class="active">Dashboard</a></li>
                 <li><a href="{% url 'doctor-search' %}">Find Doctors</a></li>
                 <li><a href="{% url 'patient-appointment-history' %}">Appointment History</a></li>
-                <li><a href="#profile">My Profile</a></li>
+               <li>
+    <a href="{% url 'patient-profile' %}">My Profile</a>
+</li>
                 <li>
     <a href="{% url 'chat-list' %}">
         Messages
